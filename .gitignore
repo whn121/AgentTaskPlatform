@@ -1,0 +1,43 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local configuration and credentials
+.aws/
+.codex/
+.agents/
+.env
+.env.*
+!.env.example
+
+# Runtime data and databases
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# Build and generated files
+build/
+dist/
+*.egg-info/
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+scripts/*.audit.json
+
+# Private investigation answers
+tests/fixtures/**/private/
+
+# Local host validation artifacts
+docs/validation/phase5/environment.json
