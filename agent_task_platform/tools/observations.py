@@ -15,6 +15,9 @@ def read_observation(name, args, raw, entry):
     REGISTRY.validate(name, args)
     lines = raw.splitlines(keepends=True)
     path = args.get('path', args.get('source'))
+    if name in REGISTRY.diagnostic_names:
+        from ..diagnostics.records import validate_records
+        validate_records(name, raw)
     excerpts, truncated, cursor = [], False, None
     first = args.get('start_line', 1)
     last = args.get('end_line', len(lines))

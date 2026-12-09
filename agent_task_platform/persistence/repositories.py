@@ -7,8 +7,8 @@ from ..domain.errors import CapacityExceeded, Conflict, InvalidInput, InvalidSta
 from ..domain.state import validate_transition
 from ..domain.types import (CleanupProof, ExecutionStatus as S, InvestigationOutcome as O,
                             TaskInput, TaskRecord, canonical_json, content_hash, identifier,
-                            integer)
-from .database import Database
+                            integer, runtime_scope)
+from .database import Database, task_control
 
 
 def get_task(conn: sqlite3.Connection, task_id: str, project_id: str) -> sqlite3.Row:
@@ -78,6 +78,7 @@ class TaskRepository:
     def __init__(self, database: Database):
         self.db = database
 
+    @task_control('register_project')
     def register_project(self, command_id: str, project_id: str, *, enabled: bool = True):
         identifier(project_id, "project_id")
         if type(enabled) is not bool:
@@ -90,7 +91,9 @@ class TaskRepository:
 
         return self.db.command(command_id, "register_project", {"project_id": project_id, "enabled": enabled}, operation)
 
+    @task_control('submit_task')
     def submit(self, command_id: str, request: TaskInput):
+        runtime_scope(request.prompt)  # Before command/lease/transaction, including direct callers.
         payload = request.payload()
         fingerprint = content_hash(payload)
 
@@ -104,8 +107,8 @@ class TaskRepository:
                 if old["request_hash"] != fingerprint:
                     raise Conflict("IDEMPOTENCY_CONFLICT")
                 return {"task_id": old["task_id"], "duplicate": True}
-            if not request.profile_version.startswith("scripted-"):
-                raise InvalidInput("only scripted profile identifiers are accepted by this foundation")
+            if not request.profile_version.startswith(("scripted-", "openai-")):
+                raise InvalidInput("unsupported model profile")
             for ref in request.snapshot_refs:
                 if not conn.execute('SELECT 1 FROM snapshots WHERE snapshot_id=? AND project_id=?',
                                     (ref, request.project_id)).fetchone():
@@ -159,8 +162,20 @@ class TaskRepository:
                 break
         return claimed
 
+    @task_control('claim_waiting')
     def claim_waiting(self, command_id: str):
         return self.db.command(command_id, "claim_waiting", {}, lambda conn: {"claimed": self._claim(conn, command_id)}, control=True)
+
+    @task_control('expire_queued')
+    def expire_queued(self, command_id):
+        """Control-only timeout; cannot dispatch or select a caller's status."""
+        def operation(conn):
+            rows = conn.execute("SELECT * FROM tasks WHERE execution_status='queued' AND deadline_at<=?",
+                                (self.db.clock.now().utc_us,)).fetchall()
+            for task in rows:
+                self._terminal(conn, task, S.TIMED_OUT, O.NOT_CONCLUDED, 'DEADLINE_EXCEEDED', command_id)
+            return {'expired': [task['task_id'] for task in rows]}
+        return self.db.command(command_id, 'expire_queued', {}, operation, control=True)
 
     def get(self, task_id: str, project_id: str) -> TaskRecord:
         with self.db.read() as conn:
@@ -170,6 +185,7 @@ class TaskRepository:
         with self.db.read() as conn:
             return [dict(r) for r in conn.execute("SELECT * FROM execution_slots ORDER BY slot_id")]
 
+    @task_control('request_cancel')
     def request_cancel(self, command_id: str, task_id: str, project_id: str):
         def operation(conn):
             task = get_task(conn, task_id, project_id)

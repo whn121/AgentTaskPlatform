@@ -7,6 +7,7 @@ from agent_task_platform.models.scripted import FakeStep, Fault
 from agent_task_platform.models.contracts import ModelResponse, Usage
 from agent_task_platform.domain.types import BudgetLimits
 from agent_task_platform.runtime.engine import Lifecycle
+from runtime_bootstrap import prepared_engine as RuntimeEngine
 from agent_task_platform.runtime.checkpoints import CheckpointVersionError
 from loop_support import LoopControl, response, PLAN, REPORT
 from test_runtime_loop import wait_for
@@ -192,6 +193,7 @@ class RuntimeControlTests(unittest.IsolatedAsyncioTestCase):
                     attempt = c.scalar('SELECT attempt_id FROM attempts ORDER BY started_at LIMIT 1')
                     if completed:
                         # Same durable result: replay cannot settle twice or change CP.
+                        await c.engine.shutdown()
                         c.repo.store_result('late-result', attempt, 'p', counter=c.counter,
                             response=ModelResponse(PLAN, Usage(10, 100, 0)))
                         self.assertEqual(c.repo.snapshot(c.task, 'p')['checkpoint'], before)
@@ -203,6 +205,9 @@ class RuntimeControlTests(unittest.IsolatedAsyncioTestCase):
         with TemporaryDirectory() as root:
             c = LoopControl(root)
             try:
+                # Construct corrupt persisted state without a live Engine owner,
+                # then let a fresh Engine exercise the recovery refusal.
+                await c.engine.shutdown()
                 c.repo.attach('attach-test', c.task, 'p', expected_version=c.repo.tasks.get(c.task, 'p').version,
                               profile=c.profile, counter=c.counter)
                 def corrupt(conn):
@@ -211,6 +216,7 @@ class RuntimeControlTests(unittest.IsolatedAsyncioTestCase):
                     conn.execute("UPDATE checkpoints SET payload_json=json_set(payload_json,'$.schema_version',99) WHERE task_id=? AND revision=(SELECT checkpoint_revision FROM tasks WHERE task_id=?)", (c.task, c.task))
                     return {}
                 c.db.command('corrupt', 'test_corruption', {}, corrupt)
+                c.engine = RuntimeEngine(c.repo, c.gateway)
                 with self.assertRaises(CheckpointVersionError):
                     await c.run()
                 self.assertEqual(len(c.fake.receipts), 0)

@@ -17,6 +17,7 @@ from agent_task_platform.models.contracts import (ErrorCode, FakeTokenCounter, M
 from agent_task_platform.models.gateway import ModelGateway
 from agent_task_platform.models.scripted import FakeModel, FakeStep, Fault
 from agent_task_platform.persistence.database import Database
+from runtime_bootstrap import preloop
 from agent_task_platform.persistence.repositories import TaskRepository
 
 
@@ -25,7 +26,7 @@ class ModelCase(unittest.IsolatedAsyncioTestCase):
         self.tmp = TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.clock = ManualClock()
-        self.db = Database(Path(self.tmp.name) / "models.db", clock=self.clock)
+        self.db = preloop(lambda: Database(Path(self.tmp.name) / "models.db", clock=self.clock))()
         self.addCleanup(lambda: self.db.close())
         self.tasks = TaskRepository(self.db)
         self.budget = BudgetRepository(self.db)
@@ -436,7 +437,7 @@ class ModelTests(ModelCase):
         self.setup_gateway([FakeStep(response=self.response)])
         first = await self.call()
         self.db.close()
-        self.db = Database(Path(self.tmp.name) / "models.db", clock=self.clock)
+        self.db = preloop(lambda: Database(Path(self.tmp.name) / "models.db", clock=self.clock))()
         self.tasks = TaskRepository(self.db); self.budget = BudgetRepository(self.db)
         self.gateway = ModelGateway(self.budget, self.fake, self.profile, self.counter, self.clock)
         replay = await self.call()
@@ -539,7 +540,7 @@ class ModelTests(ModelCase):
     async def test_actual_system_clock_deadline_cleans_fake_without_time_advance(self):
         self.db.close()
         self.clock = SystemClock()
-        self.db = Database(Path(self.tmp.name) / "system-clock.db", clock=self.clock)
+        self.db = preloop(lambda: Database(Path(self.tmp.name) / "system-clock.db", clock=self.clock))()
         self.tasks = TaskRepository(self.db); self.budget = BudgetRepository(self.db)
         self.tasks.register_project("project", "p")
         self.task = self.tasks.submit("submit", TaskInput("p", "key", "synthetic investigation")).result["task_id"]

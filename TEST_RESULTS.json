@@ -1,0 +1,941 @@
+{
+  "schema_version": "atp-final-acceptance-v1",
+  "scope": "Current workspace, no git commit/push, no production access",
+  "stages": [
+    {
+      "stage": 1,
+      "status": "PASS",
+      "evidence": [
+        "docs/validation/final-1.0/directed-final.log",
+        "docs/validation/final-1.0/product-final.log"
+      ]
+    },
+    {
+      "stage": 2,
+      "status": "BLOCKED",
+      "reason": "No explicitly authorized independent Linux lab; no kernel isolation experiment executed"
+    },
+    {
+      "stage": 3,
+      "status": "BLOCKED",
+      "reason": "No actual endpoints or readonly identities supplied",
+      "real_sources_passed": 0
+    },
+    {
+      "stage": 4,
+      "status": "BLOCKED",
+      "reason": "No configured model credentials, model endpoint, independent heldout cases or execution permission",
+      "real_model_calls": 0,
+      "real_samples": 0
+    },
+    {
+      "stage": 5,
+      "status": "BLOCKED",
+      "reason": "No independent authorized deployment environment; package/local checks do not constitute deployment acceptance"
+    },
+    {
+      "stage": 6,
+      "status": "PASS",
+      "checks": 12,
+      "evidence": [
+        "docs/validation/final-1.0/browser-final/result.json",
+        "docs/validation/final-1.0/browser-final/ui-desktop.png",
+        "docs/validation/final-1.0/browser-final/ui-mobile.png"
+      ],
+      "boundary": "Real Chromium/HTTP/API/SQLite, synthetic model/sources, simulated OS tool boundary"
+    }
+  ],
+  "environment": {
+    "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "kernel": "6.6.114.1-microsoft-standard-WSL2",
+    "architecture": "x86_64",
+    "python": "3.12.3",
+    "os_release": "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.4 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n",
+    "cgroup_filesystem": [
+      "nodev\toverlay",
+      "\tudf",
+      "\txfs",
+      "nodev\t9p",
+      "nodev\tefivarfs",
+      "nodev\tmqueue",
+      "nodev\tselinuxfs",
+      "nodev\tpstore",
+      "nodev\tautofs",
+      "nodev\tconfigfs"
+    ],
+    "cgroup_membership": "0::/init.scope\n",
+    "cgroup_controllers": "cpuset cpu io memory hugetlb pids rdma\n",
+    "env_presence": {
+      "ATP_API_TOKEN": false,
+      "ATP_MODEL_API_KEY": false,
+      "ATP_MODEL_BASE_URL": false,
+      "ATP_MODEL_NAME": false,
+      "ATP_LOGS_TOKEN": false,
+      "ATP_METRICS_TOKEN": false,
+      "ATP_TRACES_TOKEN": false,
+      "ATP_CHANGES_TOKEN": false,
+      "ATP_INVENTORY_TOKEN": false,
+      "ATP_LAB_HOST": false,
+      "ATP_LAB_AUTHORIZATION": false,
+      "ATP_DEPLOY_TEST_HOST": false,
+      "ATP_HOLDOUT_MANIFEST": false
+    },
+    "authorization": "No explicit independent lab or test deployment target found in task/config; current host is not an authorized isolation lab."
+  },
+  "tests": [
+    {
+      "command": "env PYTHONPATH=tests/product:tests/control:tests/isolation .venv/bin/python -B -m unittest test_counter_refs -v",
+      "exit_code": 0,
+      "status": "PASS",
+      "tests": 39,
+      "seconds": 0.052,
+      "log": "docs/validation/final-1.0/counter-refs.log",
+      "note": "Initial discovery contained inherited/imported duplicate baseline tests; superseded by 7 unique counter tests in directed-final and 153-test final suite."
+    },
+    {
+      "command": "env PYTHONPATH=tests/product:tests/control:tests/isolation .venv/bin/python -B -m unittest discover -s tests/product -v (restricted sandbox; interrupted)",
+      "exit_code": 130,
+      "status": "FAIL",
+      "tests": null,
+      "seconds": null,
+      "log": "docs/validation/final-1.0/product-regression.log",
+      "note": "Sandbox restriction caused existing thread notification lifecycle test to stall; interrupted, then same tests passed outside sandbox. No production paths or real kernel experiments."
+    },
+    {
+      "command": "timeout --kill-after=5s 45s env PYTHONPATH=tests/product:tests/control:tests/isolation .venv/bin/python -B -m unittest test_closeout.HostRaceTests -v",
+      "exit_code": 0,
+      "status": "PASS",
+      "tests": 2,
+      "seconds": 0.216,
+      "log": "docs/validation/final-1.0/host-race-diagnostic.log"
+    },
+    {
+      "command": "timeout --kill-after=10s 480s /usr/bin/time env PYTHONPATH=tests/product:tests/control:tests/isolation .venv/bin/python -B -m unittest discover -s tests/product -v",
+      "exit_code": 0,
+      "status": "PASS",
+      "tests": 181,
+      "seconds": 33.418,
+      "log": "docs/validation/final-1.0/product-regression-unrestricted.log",
+      "note": "Phase 1 passed before UI development. Discovery duplicates later removed; final suite contains 153 tests."
+    },
+    {
+      "command": "timeout --kill-after=5s 90s /usr/bin/time env PYTHONPATH=tests/product:tests/control:tests/isolation .venv/bin/python -B -m unittest test_counter_refs test_heldout test_ui -v",
+      "exit_code": 0,
+      "status": "PASS",
+      "tests": 11,
+      "seconds": 1.575,
+      "log": "docs/validation/final-1.0/directed-final.log"
+    },
+    {
+      "command": "timeout --kill-after=10s 480s /usr/bin/time env PYTHONPATH=tests/product:tests/control:tests/isolation .venv/bin/python -B -m unittest discover -s tests/product -v",
+      "exit_code": 0,
+      "status": "PASS",
+      "tests": 153,
+      "seconds": 37.185,
+      "log": "docs/validation/final-1.0/product-final.log"
+    },
+    {
+      "command": "timeout --kill-after=10s 180s /usr/bin/time env PYTHONPATH=tests/control:tests/product:tests/isolation .venv/bin/python -B -m unittest test_final_report_gate -v",
+      "exit_code": 0,
+      "status": "PASS",
+      "tests": 44,
+      "seconds": 64.966,
+      "log": "docs/validation/final-1.0/report-gate.log"
+    },
+    {
+      "command": "See docs/validation/final-1.0/browser-check.log",
+      "status": "FAIL",
+      "exit_code": 1,
+      "tests": null,
+      "seconds": 0.72,
+      "log": "docs/validation/final-1.0/browser-check.log",
+      "note": "Harness SimulatedTools patched global Popen before browser launch"
+    },
+    {
+      "command": "See docs/validation/final-1.0/browser-check-v2.log",
+      "status": "FAIL",
+      "exit_code": 1,
+      "tests": null,
+      "seconds": 2.59,
+      "log": "docs/validation/final-1.0/browser-check-v2.log",
+      "note": "Harness string wait predicate blocked by unchanged product CSP"
+    },
+    {
+      "command": "See docs/validation/final-1.0/browser-check-v3.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "tests": 12,
+      "seconds": 14.79,
+      "log": "docs/validation/final-1.0/browser-check-v3.log",
+      "note": "12 browser checks passed"
+    },
+    {
+      "command": "See docs/validation/final-1.0/browser-final.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "tests": 12,
+      "seconds": 16.14,
+      "log": "docs/validation/final-1.0/browser-final.log",
+      "note": "12 checks passed after visual CSS fixes"
+    },
+    {
+      "command": "See docs/validation/final-1.0/wheel-build.log",
+      "status": "FAIL",
+      "exit_code": 1,
+      "tests": null,
+      "seconds": null,
+      "log": "docs/validation/final-1.0/wheel-build.log",
+      "note": "python build module absent; workspace build directory was only a namespace; using pip wheel with offline build backend"
+    },
+    {
+      "name": "installed-pip-check-final",
+      "command": [
+        "/tmp/atp-ui-work/installed-venv/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "seconds": 0.255375,
+      "log": "docs/validation/final-1.0/installed-pip-check-final.log"
+    },
+    {
+      "name": "installed-package-audit",
+      "command": [
+        "/tmp/atp-ui-work/installed-venv/bin/python",
+        "-B",
+        "/tmp/atp-ui-work/audit_install.py"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "seconds": 0.0457,
+      "log": "docs/validation/final-1.0/installed-package-audit.log"
+    },
+    {
+      "name": "installed-version",
+      "command": [
+        "/tmp/atp-ui-work/installed-venv/bin/atp",
+        "--version"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "seconds": 0.044405,
+      "log": "docs/validation/final-1.0/installed-version.log"
+    },
+    {
+      "name": "installed-heldout-help",
+      "command": [
+        "/tmp/atp-ui-work/installed-venv/bin/python",
+        "-B",
+        "-m",
+        "agent_task_platform.evaluation.heldout",
+        "--help"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "seconds": 0.069594,
+      "log": "docs/validation/final-1.0/installed-heldout-help.log"
+    },
+    {
+      "name": "javascript-syntax",
+      "command": [
+        "node",
+        "--check",
+        "/home/whn/AgentTaskPlatform/agent_task_platform/product/resources/ui.js"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "seconds": 0.017174,
+      "log": "docs/validation/final-1.0/javascript-syntax.log"
+    },
+    {
+      "name": "git-diff-check",
+      "command": [
+        "git",
+        "-C",
+        "/home/whn/AgentTaskPlatform",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "seconds": 0.013241,
+      "log": "docs/validation/final-1.0/git-diff-check.log"
+    },
+    {
+      "name": "python-syntax",
+      "status": "PASS",
+      "exit_code": 0,
+      "files": 94,
+      "seconds": 0.094607,
+      "command": "compile() all current agent_task_platform/*.py and scripts/ui_acceptance.py without generating bytecode"
+    },
+    {
+      "command": "timeout --kill-after=10s 150s env PYTHONPATH=/tmp/atp-ui-browser-tools PLAYWRIGHT_BROWSERS_PATH=/tmp/atp-ui-browsers PYTHONNOUSERSITE=1 /tmp/atp-ui-work/installed-venv/bin/python -B /tmp/atp-ui-work/ui_acceptance.py --output docs/validation/final-1.0/installed-browser (cwd=/tmp)",
+      "status": "PASS",
+      "exit_code": 0,
+      "tests": 12,
+      "seconds": 16.16,
+      "log": "docs/validation/final-1.0/installed-browser.log",
+      "note": "Fresh venv, installed wheel; real browser/API/SQLite; synthetic provider and sources; simulated OS boundary"
+    },
+    {
+      "command": "timeout --kill-after=10s 120s env -u PYTHONPATH PYTHONNOUSERSITE=1 /tmp/atp-ui-work/installed-venv/bin/atp local-check --output /tmp/atp-ui-work/installed-http (cwd=/tmp)",
+      "status": "PASS",
+      "exit_code": 0,
+      "tests": null,
+      "seconds": 5.18,
+      "log": "docs/validation/final-1.0/installed-http.log",
+      "note": "Five synthetic HTTP source protocols, investigation, UNKNOWN, cancellation, persistence, backup/restore; no real environment acceptance"
+    },
+    {
+      "command": "env PYTHONPATH=/tmp/atp-ui-build-tools .venv/bin/python -m pip wheel --no-index --no-deps --no-build-isolation --wheel-dir /tmp/atp-1.0-20261209-delivery /tmp/atp-ui-work/package-source",
+      "status": "PASS",
+      "exit_code": 0,
+      "tests": null,
+      "seconds": null,
+      "log": "docs/validation/final-1.0/wheel-build-final.log",
+      "note": "Build from clean staged copy with offline setuptools/wheel"
+    },
+    {
+      "command": "/tmp/atp-ui-work/installed-venv/bin/python -m pip install --no-index --find-links /tmp/atp_final_delivery/wheelhouse -c config/python312-linux.constraints.txt /tmp/atp-1.0-20261209-delivery/agent_task_platform-1.0.0-py3-none-any.whl",
+      "status": "PASS",
+      "exit_code": 0,
+      "tests": null,
+      "seconds": null,
+      "log": "docs/validation/final-1.0/wheel-install.log",
+      "note": "Fresh local venv only; not independent deployment"
+    },
+    {
+      "command": "installed python /tmp/atp-ui-work/audit_install.py (initial)",
+      "status": "FAIL",
+      "exit_code": 1,
+      "tests": null,
+      "seconds": null,
+      "log": "docs/validation/final-1.0/package-audit.log",
+      "note": "Audit harness incorrectly treated two guide basenames in different wheel directories as duplicates; fixed exact root guide matching"
+    },
+    {
+      "command": "python3 -m pip install --target /tmp/atp-ui-browser-tools playwright (restricted)",
+      "status": "FAIL",
+      "exit_code": 1,
+      "tests": null,
+      "seconds": null,
+      "log": "docs/validation/final-1.0/browser-tool-install.log",
+      "note": "Sandbox DNS unavailable; temporary tool installation retried outside sandbox"
+    },
+    {
+      "command": "python3 -m pip install --target /tmp/atp-ui-browser-tools playwright",
+      "status": "PASS",
+      "exit_code": 0,
+      "tests": null,
+      "seconds": null,
+      "log": "docs/validation/final-1.0/browser-tool-install-unrestricted.log",
+      "note": "Temporary validation tools only; no product dependency added"
+    },
+    {
+      "command": "env PYTHONPATH=/tmp/atp-ui-browser-tools PLAYWRIGHT_BROWSERS_PATH=/tmp/atp-ui-browsers python3 -m playwright install chromium",
+      "status": "FAIL",
+      "exit_code": 130,
+      "tests": null,
+      "seconds": null,
+      "log": "docs/validation/final-1.0/browser-install.log",
+      "note": "Full Chromium and FFmpeg installed and used successfully; unneeded secondary headless-shell download interrupted; browser experiments use full Chromium executable"
+    }
+  ],
+  "real_model_metrics": {
+    "root_accuracy": null,
+    "citation_correctness": null,
+    "evidence_sufficiency": null,
+    "wrong_conclusion_rate": null,
+    "unknown_false_certainty": null,
+    "false_positive_rate": null,
+    "false_negative_rate": null,
+    "completion_rate": null,
+    "elapsed_mean_seconds": null,
+    "elapsed_p95_seconds": null,
+    "tokens_mean": null,
+    "cost_mean_nano_usd": null,
+    "model_failure_rate": null,
+    "retry_rate": null
+  },
+  "data_sources": [
+    {
+      "kind": "logs",
+      "status": "BLOCKED",
+      "connection": "BLOCKED",
+      "readonly_permission": "BLOCKED",
+      "identity": "BLOCKED",
+      "time_validation": "BLOCKED",
+      "provenance": "BLOCKED",
+      "error_handling": "BLOCKED"
+    },
+    {
+      "kind": "metrics",
+      "status": "BLOCKED",
+      "connection": "BLOCKED",
+      "readonly_permission": "BLOCKED",
+      "identity": "BLOCKED",
+      "time_validation": "BLOCKED",
+      "provenance": "BLOCKED",
+      "error_handling": "BLOCKED"
+    },
+    {
+      "kind": "traces",
+      "status": "BLOCKED",
+      "connection": "BLOCKED",
+      "readonly_permission": "BLOCKED",
+      "identity": "BLOCKED",
+      "time_validation": "BLOCKED",
+      "provenance": "BLOCKED",
+      "error_handling": "BLOCKED"
+    },
+    {
+      "kind": "deployments",
+      "status": "BLOCKED",
+      "connection": "BLOCKED",
+      "readonly_permission": "BLOCKED",
+      "identity": "BLOCKED",
+      "time_validation": "BLOCKED",
+      "provenance": "BLOCKED",
+      "error_handling": "BLOCKED"
+    },
+    {
+      "kind": "service",
+      "status": "BLOCKED",
+      "connection": "BLOCKED",
+      "readonly_permission": "BLOCKED",
+      "identity": "BLOCKED",
+      "time_validation": "BLOCKED",
+      "provenance": "BLOCKED",
+      "error_handling": "BLOCKED"
+    }
+  ],
+  "limitations": [
+    "Local UI/API/SQLite checks use synthetic model/sources and simulated tool process boundary",
+    "No independent kernel, real source, model, deployment or reboot acceptance",
+    "No model-only performance attribution",
+    "Small independent real sample set not available"
+  ],
+  "browser": {
+    "status": "PASS",
+    "checks": [
+      "invalid_token_rejected",
+      "login_empty_history_and_health",
+      "submit_execute_terminal",
+      "actual_acquired_evidence_identity_and_sources",
+      "root_support_counter_verification_display",
+      "report_export",
+      "history_and_refresh_restore_selected_task",
+      "unknown_display",
+      "real_cancel_endpoint_pending_request",
+      "unverified_health_and_no_persisted_secret",
+      "permission_error_presentation_browser_injection",
+      "responsive_390px_no_horizontal_overflow"
+    ],
+    "browser": "159.0.8154.6",
+    "console_errors": [],
+    "observed_requests": [
+      {
+        "method": "GET",
+        "path": "ui"
+      },
+      {
+        "method": "GET",
+        "path": "ui/style.css"
+      },
+      {
+        "method": "GET",
+        "path": "ui/app.js"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "tasks?project_id=browser&limit=100"
+      },
+      {
+        "method": "POST",
+        "path": "events"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "tasks?project_id=browser&limit=100"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "tasks?project_id=browser&limit=100"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "ui"
+      },
+      {
+        "method": "GET",
+        "path": "ui/style.css"
+      },
+      {
+        "method": "GET",
+        "path": "ui/app.js"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "tasks?project_id=browser&limit=100"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617/report?project_id=browser"
+      },
+      {
+        "method": "POST",
+        "path": "events"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/63208419-2bc7-4d17-9061-99a1a5421dca?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/63208419-2bc7-4d17-9061-99a1a5421dca/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/63208419-2bc7-4d17-9061-99a1a5421dca?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/63208419-2bc7-4d17-9061-99a1a5421dca/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "tasks?project_id=browser&limit=100"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/63208419-2bc7-4d17-9061-99a1a5421dca?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/63208419-2bc7-4d17-9061-99a1a5421dca/report?project_id=browser"
+      },
+      {
+        "method": "POST",
+        "path": "events"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5/report?project_id=browser"
+      },
+      {
+        "method": "POST",
+        "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5/cancel?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "tasks?project_id=browser&limit=100"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "tasks?project_id=browser&limit=100"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5/report?project_id=browser"
+      }
+    ],
+    "real_model": false,
+    "real_sources": false,
+    "real_kernel_isolation": false,
+    "boundary": "real browser + HTTP + SQLite; synthetic model/sources and simulated OS process boundary",
+    "elapsed_seconds": 14.402
+  },
+  "installed_browser": {
+    "status": "PASS",
+    "checks": [
+      "invalid_token_rejected",
+      "login_empty_history_and_health",
+      "submit_execute_terminal",
+      "actual_acquired_evidence_identity_and_sources",
+      "root_support_counter_verification_display",
+      "report_export",
+      "history_and_refresh_restore_selected_task",
+      "unknown_display",
+      "real_cancel_endpoint_pending_request",
+      "unverified_health_and_no_persisted_secret",
+      "permission_error_presentation_browser_injection",
+      "responsive_390px_no_horizontal_overflow"
+    ],
+    "browser": "159.0.8154.6",
+    "console_errors": [],
+    "observed_requests": [
+      {
+        "method": "GET",
+        "path": "ui"
+      },
+      {
+        "method": "GET",
+        "path": "ui/style.css"
+      },
+      {
+        "method": "GET",
+        "path": "ui/app.js"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "tasks?project_id=browser&limit=100"
+      },
+      {
+        "method": "POST",
+        "path": "events"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/c3c51f3c-0868-46e6-9344-7f877b5ecf8d?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/c3c51f3c-0868-46e6-9344-7f877b5ecf8d/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/c3c51f3c-0868-46e6-9344-7f877b5ecf8d?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/c3c51f3c-0868-46e6-9344-7f877b5ecf8d/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "tasks?project_id=browser&limit=100"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/c3c51f3c-0868-46e6-9344-7f877b5ecf8d?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/c3c51f3c-0868-46e6-9344-7f877b5ecf8d/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "tasks?project_id=browser&limit=100"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/c3c51f3c-0868-46e6-9344-7f877b5ecf8d?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/c3c51f3c-0868-46e6-9344-7f877b5ecf8d/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/c3c51f3c-0868-46e6-9344-7f877b5ecf8d?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/c3c51f3c-0868-46e6-9344-7f877b5ecf8d/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "ui"
+      },
+      {
+        "method": "GET",
+        "path": "ui/style.css"
+      },
+      {
+        "method": "GET",
+        "path": "ui/app.js"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "tasks?project_id=browser&limit=100"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/c3c51f3c-0868-46e6-9344-7f877b5ecf8d?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/c3c51f3c-0868-46e6-9344-7f877b5ecf8d/report?project_id=browser"
+      },
+      {
+        "method": "POST",
+        "path": "events"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/017dd8bf-312d-4257-85a9-8e56c74c07a3?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/017dd8bf-312d-4257-85a9-8e56c74c07a3/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/017dd8bf-312d-4257-85a9-8e56c74c07a3?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/017dd8bf-312d-4257-85a9-8e56c74c07a3/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "tasks?project_id=browser&limit=100"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/017dd8bf-312d-4257-85a9-8e56c74c07a3?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/017dd8bf-312d-4257-85a9-8e56c74c07a3/report?project_id=browser"
+      },
+      {
+        "method": "POST",
+        "path": "events"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/76749aa8-f3ad-4360-adfd-7cbb5241de93?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/76749aa8-f3ad-4360-adfd-7cbb5241de93/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/76749aa8-f3ad-4360-adfd-7cbb5241de93?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/76749aa8-f3ad-4360-adfd-7cbb5241de93/report?project_id=browser"
+      },
+      {
+        "method": "POST",
+        "path": "tasks/76749aa8-f3ad-4360-adfd-7cbb5241de93/cancel?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/76749aa8-f3ad-4360-adfd-7cbb5241de93?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/76749aa8-f3ad-4360-adfd-7cbb5241de93/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "tasks?project_id=browser&limit=100"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/76749aa8-f3ad-4360-adfd-7cbb5241de93?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/76749aa8-f3ad-4360-adfd-7cbb5241de93/report?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "system"
+      },
+      {
+        "method": "GET",
+        "path": "tasks?project_id=browser&limit=100"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/76749aa8-f3ad-4360-adfd-7cbb5241de93?project_id=browser"
+      },
+      {
+        "method": "GET",
+        "path": "tasks/76749aa8-f3ad-4360-adfd-7cbb5241de93/report?project_id=browser"
+      }
+    ],
+    "real_model": false,
+    "real_sources": false,
+    "real_kernel_isolation": false,
+    "boundary": "real browser + HTTP + SQLite; synthetic model/sources and simulated OS process boundary",
+    "elapsed_seconds": 14.402
+  },
+  "installed_package": {
+    "status": "PASS",
+    "installed_package": "/tmp/atp-ui-work/installed-venv/lib/python3.12/site-packages/agent_task_platform/__init__.py",
+    "wheel_members_match_current_source": 108,
+    "ui_resources": true,
+    "guides": true,
+    "zip_crc": true,
+    "sha256": "bb8977c3ccd191a91a8ba7ef8cfc16afdf3ae6434a92f4a0492e1b7951e451f7",
+    "bytes": 430155
+  },
+  "offline_http_evidence": "docs/validation/final-1.0/installed-http.json",
+  "real_acceptance_records": "EXTERNAL_ACCEPTANCE.md; all external stage outcomes BLOCKED, no exit codes or results invented",
+  "test_count_note": "Counts describe each independent invocation. Initial duplicated collection (39/181) is historical; final product suite is 153 and is not summed across repeated runs.",
+  "unrecorded_timing_note": "Null duration on build/install/setup means the original command did not record wall time; no estimated duration substituted. All final unittest/browser/local HTTP checks record actual elapsed time.",
+  "changed_this_turn": [
+    "agent_task_platform/diagnostics/report.py",
+    "agent_task_platform/evaluation/heldout.py",
+    "agent_task_platform/product/api.py",
+    "agent_task_platform/product/resources/ui.html",
+    "agent_task_platform/product/resources/ui.css",
+    "agent_task_platform/product/resources/ui.js",
+    "tests/product/test_counter_refs.py",
+    "tests/product/test_heldout.py",
+    "tests/product/test_ui.py",
+    "scripts/ui_acceptance.py",
+    "pyproject.toml",
+    "README.md",
+    "docs/EXTERNAL_ACCEPTANCE.md",
+    "FINAL_QUALITY.md",
+    "TEST_RESULTS.json",
+    "EXTERNAL_ACCEPTANCE.md",
+    "UI_GUIDE.md",
+    "CHANGELOG.md",
+    "ARTIFACTS.json",
+    "docs/validation/final-1.0/"
+  ]
+}

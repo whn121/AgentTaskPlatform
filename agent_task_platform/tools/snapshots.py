@@ -134,15 +134,12 @@ class SnapshotRepository:
                     with output.open('xb') as sink:
                         sink.write(raw)
                         sink.flush()
+                        os.fchmod(sink.fileno(), 0o400)
                         os.fsync(sink.fileno())
-                    output.chmod(0o400)
                 # Rename publishes only the complete package; never touch source.
                 os.rename(temporary, destination)
                 for directory, _, _ in os.walk(destination, topdown=False):
                     Path(directory).chmod(0o500)
-                directory_fd = os.open(store, os.O_RDONLY | os.O_DIRECTORY)
-                os.fsync(directory_fd)
-                os.close(directory_fd)
             finally:
                 if temporary.exists():
                     shutil.rmtree(temporary)
@@ -152,6 +149,21 @@ class SnapshotRepository:
                 read_raw(frozen_fd, path, expected=entry)
         finally:
             os.close(frozen_fd)
+        # Child entries and permissions must reach disk before the DB can
+        # register the snapshot. Reconfirm on retry after a failed barrier;
+        # an existing destination is not a durability receipt.
+        for directory, _, _ in os.walk(destination, topdown=False):
+            directory_fd = open_root(directory)
+            try:
+                os.fsync(directory_fd)
+            finally:
+                os.close(directory_fd)
+        for directory in (store, *store.parents):
+            directory_fd = open_root(directory)
+            try:
+                os.fsync(directory_fd)
+            finally:
+                os.close(directory_fd)
         def operation(conn):
             row = conn.execute('SELECT * FROM snapshots WHERE snapshot_id=?', (snapshot_id,)).fetchone()
             if row and (row['manifest_json'] != canonical_json(manifest) or row['root_ref'] != str(destination)):

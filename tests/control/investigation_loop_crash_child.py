@@ -32,7 +32,7 @@ class CapturedFake(FakeModel):
         return await super().complete(request,cancel)
 
 
-async def main():
+def main():
     with Database(root/'investigation.db',clock=clock) as db:
         repo=RuntimeRepository(db)
         with db.read() as conn:
@@ -50,8 +50,15 @@ async def main():
                 sys.stdin.buffer.read(1)
                 raise RuntimeError('barrier released without kill')
         engine=RuntimeEngine(repo,ModelGateway(repo.budget,fake,profile,counter,clock),boundary_hook=barrier)
-        try:
-            await engine.start();result=await engine.run(task,'p')
-            print(json.dumps(dict(status=result.execution_status,outcome=result.investigation_outcome,received=len(fake.receipts))),flush=True)
-        finally:await engine.shutdown()
-asyncio.run(main())
+        engine.prepare()
+        asyncio.run(execute(engine, task, fake))
+
+
+async def execute(engine, task, fake):
+    try:
+        await engine.start();result=await engine.run(task,'p')
+        print(json.dumps(dict(status=result.execution_status,outcome=result.investigation_outcome,received=len(fake.receipts))),flush=True)
+    finally:await engine.shutdown()
+
+
+main()

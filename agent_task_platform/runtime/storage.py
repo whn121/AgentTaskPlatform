@@ -36,9 +36,22 @@ def load_checkpoint(conn, task_id, *, transitioning_attempt_id=None):
     frozen = json.loads(cfg['body_json'])
     tools_enabled = frozen['tools'] != 'disabled'
     investigation_enabled = frozen.get('investigation_protocol') == 'investigation-v1'
-    expected_schema = 3 if investigation_enabled else 2 if tools_enabled else 1
+    diagnostic = frozen.get('diagnostic_protocol') == 'diagnostic-replay-v1'
+    expected_schema = 4 if diagnostic else 3 if investigation_enabled else 2 if tools_enabled else 1
     if p['schema_version'] != expected_schema:
         raise CheckpointError('checkpoint capability/version mismatch')
+    if diagnostic:
+        if not tools_enabled or investigation_enabled or frozen.get('checkpoint_version') != 4:
+            raise CheckpointError('diagnostic capability/config mismatch')
+        if task['investigation_outcome'] == 'root_cause_supported':
+            from ..diagnostics.report import validate_roots
+            report_row = conn.execute("SELECT body_json,context_version FROM reports WHERE task_id=? AND disposition='accepted' ORDER BY report_version DESC LIMIT 1", (task_id,)).fetchone()
+            if report_row is None:
+                raise CheckpointError('diagnostic root report missing')
+            try:
+                validate_roots(conn, task_id, report_row['context_version'], json.loads(report_row['body_json'])['body'])
+            except InvalidInput as exc:
+                raise CheckpointError('diagnostic verification changed') from exc
     if investigation_enabled:
         from ..investigation.state import validate_state
         h = validate_state(conn, task_id)
@@ -394,6 +407,11 @@ def write_checkpoint(db, conn, task_id, command_id, operation):
                 if p['execution']['status']=='awaiting_report' and p['runtime_phase']!='terminal':
                     p.update(runtime_phase='awaiting_report',next_operation='none')
             cp = InvestigationCheckpoint(p)
+        elif json.loads(cfg['body_json']).get('diagnostic_protocol') == 'diagnostic-replay-v1':
+            from .diagnostic_checkpoints import DiagnosticCheckpoint
+            p['schema_version'] = 4
+            p['diagnostic'] = {'protocol': 'diagnostic-replay-v1'}
+            cp = DiagnosticCheckpoint(p)
         else:
             cp = ToolCheckpoint(p)
     else:

@@ -26,7 +26,11 @@ SCHEMA_BAD = '{"schema_version":1,"type":"plan","body":{}}'
 INPUT = ModelInput((Message("user", "synthetic control input"),), max_output_tokens=512, max_output_bytes=8192)
 
 
+from runtime_bootstrap import preloop
+
+
 class Control:
+    @preloop
     def __init__(self, root, *, reopen=False, budget=None, fault=None):
         self.clock = ManualClock()
         self.db = Database(Path(root) / "runtime.db", clock=self.clock, fault_hook=fault)

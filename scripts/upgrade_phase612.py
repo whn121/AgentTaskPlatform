@@ -684,6 +684,13 @@ def save_record(record, phase):
                 'invalid initial transaction state')
         # No journal exists yet: inspect_transaction/load_record cannot apply.
         inspect_preparing(record, initial=True)
+    if phase in {'rollback-ready', 'rolled-back'}:
+        # Matching images/absence prove visibility, not persistence of a prior
+        # rename/unlink whose fsync failed. After full inspection, synchronize
+        # every target/temp parent even when recovery skipped those operations.
+        # No phase record may be published if any directory fsync fails.
+        for parent in sorted({target.parent for target in TARGETS}):
+            sync_directory(parent)
     candidate = copy.deepcopy(record)
     candidate.update(phase=phase, sequence=record['sequence'] + 1,
                      previous_sha256=sha(encoded(record)) if record['sequence'] >= 0 else None)
@@ -706,8 +713,9 @@ def append_record(record, candidate):
         publish_anonymous(fd, journal_path(candidate['sequence']))
     finally:
         os.close(fd)
-    # If publication/fsync fails, caller stops. Recovery reads the actual durable
-    # history; it never guesses from this possibly stale in-memory dictionary.
+    # If publication/fsync fails, caller stops. Recovery loads visible history,
+    # which may include an unsynced link; explicit terminal recovery must fsync
+    # the transaction directory before confirming durability.
     record.clear()
     record.update(candidate)
 
@@ -795,6 +803,7 @@ def validate_successor(previous, current):
 
 
 def load_record():
+    """Validate the visible chain; reading it does not confirm its durability."""
     trusted_ancestors(TRANSACTION)
     exact_metadata(TRANSACTION, dict(uid=OWNER_UID, gid=OWNER_GID, mode=0o700, directory=True))
     paths = {p for p in directory_entries(TRANSACTION) if p == RECORD or re.fullmatch(r'record-[0-9]{8}\.json', p.name)}
@@ -1076,6 +1085,7 @@ def save_artifact(record, pending):
 
 
 def verify_terminal(record):
+    """Read-only deployment/evidence verification, not a persistence barrier."""
     if record['phase'] == 'aborted':
         missing = inspect_preparing(record)
         require(missing == record['aborted_missing_backups'], 'aborted backup coverage changed')
@@ -1223,7 +1233,13 @@ def recover(*, apply, audit_path):
         verify_terminal(record)
         coverage = ('; backup coverage ' + backup_coverage(record['aborted_missing_backups'])
                     if record['phase'] == 'aborted' else '')
-        return 'terminal ' + record['phase'] + '; actual deployment verified' + coverage + '; no writes', False
+        detail = 'visible terminal ' + record['phase'] + '; actual deployment verified' + coverage
+        if apply:
+            # A previous link may be visible even though its directory fsync
+            # failed. Confirm the validated chain without appending/replacing.
+            sync_directory(TRANSACTION)
+            return detail + '; durability confirmed by transaction directory fsync; no files replaced or records appended', True
+        return detail + '; durability not confirmed (read-only); no writes', False
     if record['phase'] == 'preparing':
         missing = inspect_preparing(record)
         if apply:

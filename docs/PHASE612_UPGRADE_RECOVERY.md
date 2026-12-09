@@ -1,6 +1,6 @@
 # Phase 6.1.2 升级事务 v2：人工审查说明
 
-本轮仅静态修改升级源码、已有隔离测试源码和本文档，没有执行测试、升级脚本、dry-run、真实部署、宿主机验收脚本或服务操作，也没有访问真实部署路径。下文的测试能力说明仅描述测试设计，不表示本轮已执行或通过。仍须人工审查后另行授权真实部署；隔离测试通过也不构成宿主部署验收。
+本轮修改限于升级源码、隔离测试源码和本文档，修复 R1 回滚目录持久化及 R2 终态日志持久化确认。验证仅限私有临时 fixture 中的隔离测试，没有执行升级、安装或恢复的真实 CLI（含 dry-run）、真实部署、宿主机验收脚本或服务操作，也没有访问真实部署路径。仍须人工审查后另行授权真实部署；隔离测试通过也不构成宿主部署验收。
 
 ## 事务与恢复
 
@@ -24,15 +24,19 @@
 
 写入任何文件（包括清理临时文件、更新 state、追加事务记录）之前，先核验全部六个目标、全部具名临时文件、所有备份及其余完整部署树。允许目标状态仅为：本事务记录的原始旧 inode/属性/内容、本事务持久化登记的新 inode/属性/内容、本事务登记的已恢复旧 inode/属性/内容，以及新增 session 文件原始不存在的状态。新文件必须匹配 forward 收据才能删除。同内容但未知 inode 也拒绝。
 
-进入 `rolling-back` 后，先清理核验过的临时文件，发布 validating，再恢复旧代码、删除本事务新增文件、恢复旧 manifest。完整旧树及验证通过后记录 `rollback-ready`，最后恢复旧 state 的原始字节和支持的属性，再记录 `rolled-back`。在 `rollback-ready` 中断可继续发布旧 ready；已成功发布则不重复替换。所有终态均检查实际部署；与终态不一致时保留现场并拒绝，不能猜测应提交或回滚。
+进入 `rolling-back` 后，先清理核验过的临时文件，发布 validating，再恢复旧代码、删除本事务新增文件、恢复旧 manifest。完整旧树及验证通过后记录 `rollback-ready`，最后恢复旧 state 的原始字节和支持的属性，再记录 `rolled-back`。在 `rollback-ready` 中断可继续发布旧 ready；已可见且属性匹配则不重复替换，但仍须补充目录同步。所有终态均检查实际部署；与终态不一致时保留现场并拒绝，不能猜测应提交或回滚。
+
+R1 持久化屏障在 `save_record()` 内实施：发布 `rollback-ready` 或 `rolled-back` 前，先完整核验当前记录、全部目标、临时文件、备份、完整树及拟进入阶段，再逐个 fsync 六个目标的全部不同父目录：`/opt/atp`、代码的 `isolation`、`models` 和 `runtime` 目录。固定临时路径与相应目标同目录，因此也覆盖临时文件清理。即使旧代码或 manifest 已匹配、session 已不存在、临时文件已消失、旧 state 已恢复，也不能跳过该屏障。任一目录 fsync 失败即停止，不能追加该阶段记录。只有部署目录同步全部成功，才创建、fsync 并发布新日志记录，最后 fsync 事务目录。
 
 发布、fsync 或信号失败后停止写入；不使用旧的内存状态自动回滚，不执行兜底覆盖。显式恢复重新加载磁盘记录：例如 committed 记录发布前失败为 pending，发布后目录 fsync 报错则可能看到 committed；两者均依据对应实际部署检查处理，不把终态改回 validating。
+
+R2 区分可见性与持久性：`load_record()` 只验证当前可见日志链，`verify_terminal()` 只读验证部署和证据，二者不能证明此前的目录 fsync 已成功。恢复看到 committed、rolled-back 或 aborted 后，`--recover --apply` 必须先完整验证终态，再 fsync 事务目录；只有同步成功才报告 `durability confirmed`。同步失败返回失败，保留全部证据。该操作不追加记录、不替换部署文件，但执行持久化操作，因此输出 `writes=true`；重复执行仍会重新同步。只读恢复不执行 fsync，输出 `visible terminal` 和 `durability not confirmed (read-only)`、`writes=false`，不能将其作为持久终态确认。
 
 ### 事务写入前的核验顺序
 
 `inspect_transaction()` 只接受 prepared、updating、commit-intent、rolling-back、rollback-ready、committed、rolled-back；它只读，不调用任何记录写入函数。完整预检顺序是：重新读取并比较当前完整日志链 → 可信祖先和部署目录检查 → 完整备份集及每个备份身份/哈希 → 已登记 artifact 的计划合法性 → 六个目标身份/内容/属性 → 全部已有固定临时路径的完整收据 → 排除这六个目标后的完整部署树 → 当前阶段允许的真实树、state 和恢复属性。
 
-`save_record()` 和 `save_artifact()` 在自身入口实施核验，不能靠调用者先前调用或注释来代替。`save_record()` 还核验拟进入阶段的实际磁盘条件，再构造候选、验证 schema/连续编号/前条哈希/身份及收据前缀，最后匿名写入、fsync、排他发布并 fsync 目录。只有全部成功才更新内存记录。
+`save_record()` 和 `save_artifact()` 在自身入口实施核验，不能靠调用者先前调用或注释来代替。`save_record()` 还核验拟进入阶段的实际磁盘条件；若为 rollback-ready 或 rolled-back，先完成上述全部部署父目录同步，再构造候选、验证 schema/连续编号/前条哈希/身份及收据前缀，最后匿名写入、fsync、排他发布并 fsync 目录。只有全部成功才更新内存记录。
 
 | 写入阶段或动作 | 写入前核验及顺序 |
 |---|---|
@@ -43,11 +47,11 @@
 | updating 自转换及 → commit-intent | 完整预检；混合部署必须为 validating；commit-intent 额外要求完整新树。正常调用路径先通过 installing layout 验证和维护检查，再由 save_record 重新核验磁盘后追加 |
 | commit-intent 自转换及 → committed | 完整预检要求完整新树；committed 另要求 ready 且无临时文件；正常路径 ready 文件与父目录 fsync 后才能追加 |
 | prepared/updating/commit-intent → rolling-back | 完整预检当前阶段，再验证回滚阶段条件；意图先持久化，之后才可清理已验证临时文件、发布 validating、恢复旧内容 |
-| rolling-back 自转换及 → rollback-ready | 完整预检；rollback-ready 要求完整旧树、新增文件不存在、除 state 外旧属性已恢复。正常调用路径先完成旧树 installing layout 验证；每次转换仍重新核验真实磁盘 |
-| rollback-ready 自转换及 → rolled-back | 完整预检和旧树/恢复属性核验；最终要求 ready、原始 state 的受支持属性恢复、无临时文件；旧 state 文件和父目录 fsync 后追加 rolled-back |
+| rolling-back 自转换及 → rollback-ready | 完整预检；rollback-ready 要求完整旧树、新增文件不存在、除 state 外旧属性已恢复。正常调用路径先完成旧树 installing layout 验证；发布 rollback-ready（含自转换）前重新核验并 fsync 全部目标父目录，覆盖本次跳过的 rename/unlink |
+| rollback-ready 自转换及 → rolled-back | 完整预检和旧树/恢复属性核验；最终要求 ready、原始 state 的受支持属性恢复、无临时文件；发布 rollback-ready 或 rolled-back 前均 fsync 全部目标父目录，即使旧 state 已匹配也必须同步 |
 | 任一 artifact 收据 | 先对**旧记录及旧收据对应的部署状态**完整预检，再要求只新增一个收据、其他字段及前缀不变，并核验计划、目标、用途和阶段。updating 允许 forward；commit-intent 仅允许 forward ready state；rolling-back 允许 rollback 或 forward validating state；rollback-ready 仅允许 rollback 原 state。收据持久化后 replace 才能公开仍打开的匿名 inode，随后原子替换并 fsync |
 | preparing → aborted | 专用预检，不要求完整备份；将实际缺失备份文件名固化到 aborted_missing_backups，只追加事务记录，不写部署或清理任何备份 |
-| 终态复核 | committed/rolled-back 完整预检后再核对终态树、ready、恢复属性、layout 和维护条件；aborted 每次专用预检原部署和所有已有备份，缺失集合必须与终态记录一致。三个终态均不追加或清理 |
+| 终态复核 | committed/rolled-back 完整预检后再核对终态树、ready、恢复属性、layout 和维护条件；aborted 每次专用预检原部署和所有已有备份，缺失集合必须与终态记录一致。三个终态均不追加或清理；显式 apply 恢复在完整验证后 fsync 事务目录才能确认持久化，只读恢复仅报告可见状态 |
 
 `replace()` 在匿名暂存前完整预检；`save_artifact()` 在匿名文件创建后再检查旧记录，防止新收据反过来授权原本未知的目标或临时 inode。`rollback()`、`finish_rollback()` 和 `recover()` 保留各自的入口检查，记录写入入口的复核是额外保障。上述预检不能代替管理员的外部排他维护条件。
 
@@ -120,4 +124,8 @@
 
 已有和新增测试的设计只调用临时 fixture 内的事务函数，不经过真实 CLI `--apply`。固定目录、所有者及可信目录边界改为 fixture；测试设计使用真实匿名文件、linkat、rename、unlink、文件/目录 fsync、内容摘要、inode 和 user xattrs 操作，目录 flags 的未知位/查询失败及属性查询失败通过注入覆盖。宿主扫描和 layout 子进程替换为独立 fixture 检查，禁止启动实际子进程。不创建或读取私有答案 fixture，不连接数据库、修改 Broker journal 或操作 cgroup。
 
-本轮未执行任何测试、升级脚本或 dry-run，新增用例和保留的故障注入场景均待另行授权执行。仍需人工审查本轮源码和测试；没有执行真实断电/重启测试，也没有验证目标宿主的文件系统及维护条件，不能据此声明真实部署安全已得到证明。
+R1 回归测试在 session unlink 或旧 state rename 已可见、父目录 fsync 尚未执行时注入失败，再重新加载日志恢复；检查跳过已恢复文件和已不存在 session 时，全部四个部署父目录仍在状态发布前完成真实 fsync。逐个目录注入同步前及同步后失败，要求无阶段追加且可以再次恢复。R2 回归测试覆盖 committed 发布后目录 fsync 失败，以及 committed、rolled-back、aborted 的完整验证后补充同步、同步失败、只读措辞和未知内容先拒绝。补充同步不改变文件身份、内容或日志记录集合。
+
+本轮实际执行 `python3 -I -B tests/isolation/test_upgrade_phase612.py -v`，48/48 个测试方法通过，包含逐个 fsync 故障的 subTest；此前单独执行的 7 个定向测试也通过。未执行完整 `tests/isolation` 套件。
+
+测试验证调用顺序、失败阻断和恢复重入，不等于模拟掉电后丢弃未同步目录项。仍需人工审查本轮源码和测试；没有执行真实断电/重启测试，也没有验证目标宿主的文件系统及维护条件，不能据此声明真实部署安全已得到证明。

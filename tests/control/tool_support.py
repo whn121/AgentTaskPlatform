@@ -9,7 +9,7 @@ from agent_task_platform.models.scripted import FakeModel, FakeStep
 from agent_task_platform.models.gateway import ModelGateway
 from agent_task_platform.persistence.database import Database
 from agent_task_platform.runtime.repository import RuntimeRepository
-from agent_task_platform.runtime.engine import RuntimeEngine
+from runtime_bootstrap import preloop, prepared_engine as RuntimeEngine
 from agent_task_platform.tools.snapshots import SnapshotRepository
 from agent_task_platform.tools.context import build_tool_input
 from agent_task_platform.tools.observations import read_observation, evidence_payload, evidence_id
@@ -29,6 +29,7 @@ def step(text):
 
 
 class ToolControl:
+    @preloop
     def __init__(self, root, *, reopen=False, clock=None, budget=None, actions=None, hook=None, script=None, contents=None, time_window=None):
         self.root = Path(root)
         self.clock = clock or ManualClock()

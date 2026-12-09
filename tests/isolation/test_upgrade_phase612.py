@@ -123,7 +123,7 @@ class UpgradeTests(unittest.TestCase):
         u.recover(apply=True, audit_path=None)
         self.assertEqual(u.load_record()['phase'], expected)
         before = self.images(u)
-        self.assertFalse(u.recover(apply=True, audit_path=None)[1])
+        self.assertTrue(u.recover(apply=True, audit_path=None)[1])  # directory fsync only
         self.assertFalse(u.recover(apply=False, audit_path=None)[1])
         self.assertEqual(self.images(u), before)
 
@@ -162,7 +162,7 @@ class UpgradeTests(unittest.TestCase):
     def refuses_without_writes(self, u, operation):
         before = self.images(u)
         with ExitStack() as stack:
-            for name in ('anonymous_file', 'publish_anonymous', 'clean_temps', 'replace'):
+            for name in ('anonymous_file', 'publish_anonymous', 'clean_temps', 'replace', 'sync_directory'):
                 stack.enter_context(patch.object(u, name, side_effect=AssertionError('write before refusal: ' + name)))
             for name in ('replace', 'unlink', 'chmod', 'chown'):
                 stack.enter_context(patch.object(u.os, name, side_effect=AssertionError('mutation before refusal: ' + name)))
@@ -464,14 +464,14 @@ class UpgradeTests(unittest.TestCase):
                 for path, image in before.items():
                     self.assertEqual(self.images(u)[path], image)
                 self.assertEqual(u.snapshot(), old)
-                self.refuses_no_terminal_writes(u)
+                self.assert_terminal_preserves_files(u)
 
-    def refuses_no_terminal_writes(self, u):
+    def assert_terminal_preserves_files(self, u):
         before = self.images(u)
         with patch.object(u, 'anonymous_file', side_effect=AssertionError('terminal journal write')), \
                 patch.object(u, 'replace', side_effect=AssertionError('terminal deployment write')), \
                 patch.object(u, 'clean_temps', side_effect=AssertionError('terminal cleanup')):
-            self.assertFalse(u.recover(apply=True, audit_path=None)[1])
+            self.assertTrue(u.recover(apply=True, audit_path=None)[1])  # directory fsync only
             self.assertFalse(u.recover(apply=False, audit_path=None)[1])
         self.assertEqual(self.images(u), before)
 
@@ -492,7 +492,7 @@ class UpgradeTests(unittest.TestCase):
         self.assertFalse(any(p.exists() for p in u.BACKUPS))
         u.recover(apply=True, audit_path=None)
         self.assertEqual(u.load_record()['aborted_missing_backups'], sorted(p.name for p in u.BACKUPS))
-        self.refuses_no_terminal_writes(u)
+        self.assert_terminal_preserves_files(u)
 
     def test_partial_backup_corruption_never_aborts_or_cleans_evidence(self):
         for terminal in (False, True):
@@ -586,7 +586,7 @@ class UpgradeTests(unittest.TestCase):
                 latest.chmod(0o400)
                 self.refuses_without_writes(u, lambda: u.save_record(record, 'updating'))
 
-    def test_normal_upgrade_and_terminal_checks_are_read_only(self):
+    def test_normal_upgrade_and_terminal_checks_preserve_files(self):
         u, payloads, audit = self.fixture()
         u.apply_upgrade(payloads, audit)
         self.assertEqual(u.load_record()['phase'], 'committed')
@@ -718,6 +718,12 @@ class UpgradeTests(unittest.TestCase):
                         u.apply_upgrade(payloads, audit)
                 phase = u.load_record()['phase']
                 self.assertEqual(phase, 'commit-intent' if point == 'before-link' else 'committed')
+                if phase == 'committed':
+                    with patch.object(u, 'sync_directory', wraps=u.sync_directory) as sync:
+                        detail, written = u.recover(apply=True, audit_path=None)
+                    sync.assert_called_once_with(u.TRANSACTION)
+                    self.assertTrue(written)
+                    self.assertIn('durability confirmed', detail)
                 self.recover_twice(u, 'rolled-back' if phase == 'commit-intent' else 'committed')
 
     def test_rolling_back_interrupt_at_every_replace(self):
@@ -809,6 +815,188 @@ class UpgradeTests(unittest.TestCase):
                              u.restored_attributes(originals[str(path)]))
         self.assertEqual(u.snapshot(), old)
 
+    def rollback_reentry(self, destination):
+        u, _, _, _, _, _ = self.pending()
+        fsync = u.os.fsync
+        session = u.CODE / u.NEW_FILE
+        parent = session.parent if destination == 'rollback-ready' else u.STATE.parent
+        identity = parent.stat()
+        expected_phase = 'rolling-back' if destination == 'rollback-ready' else 'rollback-ready'
+
+        def interrupted_sync(fd):
+            observed = os.fstat(fd)
+            if (observed.st_dev, observed.st_ino) == (identity.st_dev, identity.st_ino):
+                record = u.load_record()
+                if record['phase'] == expected_phase and (
+                        not os.path.lexists(session) if destination == 'rollback-ready' else
+                        u.stable_attributes(u.file_image(u.STATE)) ==
+                        u.stable_attributes(record['originals'][str(u.STATE)])):
+                    # unlink(session) / rename(old state) is visible, but its
+                    # parent fsync has not run. The next recovery must repair it.
+                    raise OSError('interrupted before deployment directory fsync')
+            fsync(fd)
+
+        with patch.object(u.os, 'fsync', side_effect=interrupted_sync):
+            with self.assertRaisesRegex(OSError, 'before deployment directory fsync'):
+                u.recover(apply=True, audit_path=None)
+        self.assertEqual(u.load_record()['phase'], expected_phase)
+        self.assertFalse(os.path.lexists(session))
+        return u
+
+    def test_rollback_reentry_syncs_skipped_targets_before_phase_publication(self):
+        for destination in ('rollback-ready', 'rolled-back'):
+            with self.subTest(destination=destination):
+                u = self.rollback_reentry(destination)
+                parents = {target.parent for target in u.TARGETS}
+                identities = {(p.stat().st_dev, p.stat().st_ino): p for p in parents}
+                synced, published = set(), []
+                fsync, append, replace = u.os.fsync, u.append_record, u.replace
+                originals = {p: u.file_image(p) for p in u.TARGETS if p not in (u.STATE, u.CODE / u.NEW_FILE)}
+
+                def sync(fd):
+                    fsync(fd)
+                    observed = os.fstat(fd)
+                    parent = identities.get((observed.st_dev, observed.st_ino))
+                    if parent is not None:
+                        synced.add(parent)
+
+                def publication(record, candidate):
+                    if candidate['phase'] != record['phase'] and candidate['phase'] in {'rollback-ready', 'rolled-back'}:
+                        self.assertEqual(synced, parents, 'phase published before every deployment parent fsync')
+                        published.append(candidate['phase'])
+                        synced.clear()
+                    append(record, candidate)
+
+                def state_only(record, target, *args, **kwargs):
+                    self.assertEqual(destination, 'rollback-ready', 'already restored state was replaced again')
+                    self.assertEqual(target, u.STATE, 'already restored file was replaced again')
+                    return replace(record, target, *args, **kwargs)
+
+                with patch.object(u.os, 'fsync', side_effect=sync), \
+                        patch.object(u, 'append_record', side_effect=publication), \
+                        patch.object(u, 'replace', side_effect=state_only), \
+                        patch.object(u.os, 'unlink', side_effect=AssertionError('already absent session/temp unlinked')):
+                    u.recover(apply=True, audit_path=None)
+                self.assertEqual(published, ['rollback-ready', 'rolled-back'] if destination == 'rollback-ready' else ['rolled-back'])
+                self.assertEqual({p: u.file_image(p) for p in originals}, originals)
+                self.recover_twice(u)
+
+    def test_rollback_reentry_parent_sync_failure_prevents_phase_publication(self):
+        for destination in ('rollback-ready', 'rolled-back'):
+            for parent_index in range(4):  # base, isolation, models, runtime
+                for after in (False, True):
+                    with self.subTest(destination=destination, parent=parent_index, after=after):
+                        u = self.rollback_reentry(destination)
+                        parents = sorted({target.parent for target in u.TARGETS})
+                        self.assertEqual(len(parents), 4)
+                        identity = parents[parent_index].stat()
+                        before, record = self.images(u), u.load_record()
+                        fsync = u.os.fsync
+
+                        def failed_sync(fd):
+                            observed = os.fstat(fd)
+                            if (observed.st_dev, observed.st_ino) == (identity.st_dev, identity.st_ino):
+                                if after:
+                                    fsync(fd)
+                                raise OSError('supplemental deployment fsync failed')
+                            fsync(fd)
+
+                        with patch.object(u.os, 'fsync', side_effect=failed_sync), \
+                                patch.object(u, 'append_record', side_effect=AssertionError('journal advanced before barrier')):
+                            with self.assertRaisesRegex(OSError, 'supplemental deployment fsync failed'):
+                                u.recover(apply=True, audit_path=None)
+                        self.assertEqual(u.load_record(), record)
+                        self.assertEqual(self.images(u), before)
+                        self.recover_twice(u)
+
+    def terminal_fixture(self, phase):
+        if phase == 'committed':
+            u, payloads, audit = self.fixture()
+            u.apply_upgrade(payloads, audit)
+        elif phase == 'rolled-back':
+            u, _, _, _, _, _ = self.pending()
+            u.recover(apply=True, audit_path=None)
+        else:
+            self.assertEqual(phase, 'aborted')
+            u, _, _, _, _, _ = self.preparing(completed=1)
+            u.recover(apply=True, audit_path=None)
+        self.assertEqual(u.load_record()['phase'], phase)
+        return u
+
+    def test_terminal_recovery_confirms_directory_sync_after_verification(self):
+        for phase in ('committed', 'rolled-back', 'aborted'):
+            with self.subTest(phase=phase):
+                u = self.terminal_fixture(phase)
+                before = self.images(u)
+                fsync, verify = u.os.fsync, u.verify_terminal
+                events = []
+                identity = u.TRANSACTION.stat()
+
+                def verified(record):
+                    verify(record)
+                    events.append('verified')
+
+                def sync(fd):
+                    self.assertEqual(events, ['verified'], 'fsync before complete terminal verification')
+                    observed = os.fstat(fd)
+                    self.assertTrue(stat.S_ISDIR(observed.st_mode))
+                    self.assertEqual((observed.st_dev, observed.st_ino), (identity.st_dev, identity.st_ino))
+                    fsync(fd)
+                    events.append('synced')
+
+                with patch.object(u, 'verify_terminal', side_effect=verified), \
+                        patch.object(u.os, 'fsync', side_effect=sync), \
+                        patch.object(u, 'append_record', side_effect=AssertionError('terminal record appended')), \
+                        patch.object(u, 'replace', side_effect=AssertionError('terminal deployment replaced')):
+                    detail, written = u.recover(apply=True, audit_path=None)
+                self.assertEqual(events, ['verified', 'synced'])
+                self.assertTrue(written)  # persistence operation, no replacement
+                self.assertIn('durability confirmed', detail)
+                self.assertEqual(self.images(u), before)
+
+    def test_terminal_recovery_sync_failure_does_not_report_success(self):
+        for phase in ('committed', 'rolled-back', 'aborted'):
+            for after in (False, True):
+                with self.subTest(phase=phase, after=after):
+                    u = self.terminal_fixture(phase)
+                    before, fsync = self.images(u), u.os.fsync
+
+                    def failed_sync(fd):
+                        if after:
+                            fsync(fd)
+                        raise OSError('terminal directory fsync failed')
+
+                    with patch.object(u.os, 'fsync', side_effect=failed_sync):
+                        with self.assertRaisesRegex(OSError, 'terminal directory fsync failed'):
+                            u.recover(apply=True, audit_path=None)
+                    self.assertEqual(self.images(u), before)
+                    self.recover_twice(u, phase)
+
+    def test_terminal_dry_run_reports_visibility_without_durability_confirmation(self):
+        for phase in ('committed', 'rolled-back', 'aborted'):
+            with self.subTest(phase=phase):
+                u = self.terminal_fixture(phase)
+                before = self.images(u)
+                with patch.object(u.os, 'fsync', side_effect=AssertionError('read-only fsync')), \
+                        patch.object(u, 'append_record', side_effect=AssertionError('read-only journal append')), \
+                        patch.object(u, 'replace', side_effect=AssertionError('read-only replacement')):
+                    detail, written = u.recover(apply=False, audit_path=None)
+                self.assertFalse(written)
+                self.assertIn('visible terminal ' + phase, detail)
+                self.assertIn('durability not confirmed', detail)
+                self.assertNotIn('durability confirmed', detail)
+                self.assertEqual(self.images(u), before)
+
+    def test_terminal_recovery_rejects_unknown_content_before_directory_sync(self):
+        for phase in ('committed', 'rolled-back', 'aborted'):
+            with self.subTest(phase=phase):
+                u = self.terminal_fixture(phase)
+                target = u.CODE / u.OLD_FILES[0]
+                target.chmod(0o600)
+                target.write_bytes(b'unknown before terminal confirmation')
+                target.chmod(0o444)
+                self.refuses_without_writes(u, lambda: u.recover(apply=True, audit_path=None))
+
     def test_every_forward_fsync_failure_before_and_after(self):
         baseline, payloads, audit = self.fixture()
         fsync = os.fsync
@@ -852,7 +1040,7 @@ class UpgradeTests(unittest.TestCase):
                         'aborted' if phase == 'preparing' else 'rolled-back')
                     self.assertEqual(u.load_record()['phase'], expected)
                     before = self.images(u)
-                    self.assertFalse(u.recover(apply=True, audit_path=u.test_audit_path)[1])
+                    self.assertTrue(u.recover(apply=True, audit_path=u.test_audit_path)[1])
                     self.assertEqual(self.images(u), before)
 
     def test_every_rollback_fsync_failure_before_and_after(self):

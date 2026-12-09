@@ -1,0 +1,250 @@
+{
+  "status": "PASS",
+  "checks": [
+    "invalid_token_rejected",
+    "login_empty_history_and_health",
+    "submit_execute_terminal",
+    "actual_acquired_evidence_identity_and_sources",
+    "root_support_counter_verification_display",
+    "report_export",
+    "history_and_refresh_restore_selected_task",
+    "unknown_display",
+    "real_cancel_endpoint_pending_request",
+    "unverified_health_and_no_persisted_secret",
+    "permission_error_presentation_browser_injection",
+    "responsive_390px_no_horizontal_overflow"
+  ],
+  "browser": "159.0.8154.6",
+  "console_errors": [],
+  "observed_requests": [
+    {
+      "method": "GET",
+      "path": "ui"
+    },
+    {
+      "method": "GET",
+      "path": "ui/style.css"
+    },
+    {
+      "method": "GET",
+      "path": "ui/app.js"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "tasks?project_id=browser&limit=100"
+    },
+    {
+      "method": "POST",
+      "path": "events"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/7c92bddf-95c8-4c12-8fac-59ed8b72a60f?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/7c92bddf-95c8-4c12-8fac-59ed8b72a60f/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/7c92bddf-95c8-4c12-8fac-59ed8b72a60f?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/7c92bddf-95c8-4c12-8fac-59ed8b72a60f/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "tasks?project_id=browser&limit=100"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/7c92bddf-95c8-4c12-8fac-59ed8b72a60f?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/7c92bddf-95c8-4c12-8fac-59ed8b72a60f/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "tasks?project_id=browser&limit=100"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/7c92bddf-95c8-4c12-8fac-59ed8b72a60f?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/7c92bddf-95c8-4c12-8fac-59ed8b72a60f/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/7c92bddf-95c8-4c12-8fac-59ed8b72a60f?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/7c92bddf-95c8-4c12-8fac-59ed8b72a60f/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "ui"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/7c92bddf-95c8-4c12-8fac-59ed8b72a60f?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/7c92bddf-95c8-4c12-8fac-59ed8b72a60f/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "ui/style.css"
+    },
+    {
+      "method": "GET",
+      "path": "ui/app.js"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "tasks?project_id=browser&limit=100"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/7c92bddf-95c8-4c12-8fac-59ed8b72a60f?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/7c92bddf-95c8-4c12-8fac-59ed8b72a60f/report?project_id=browser"
+    },
+    {
+      "method": "POST",
+      "path": "events"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/49529a0b-6020-48f0-8d5a-516e473943df?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/49529a0b-6020-48f0-8d5a-516e473943df/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/49529a0b-6020-48f0-8d5a-516e473943df?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/49529a0b-6020-48f0-8d5a-516e473943df/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "tasks?project_id=browser&limit=100"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/49529a0b-6020-48f0-8d5a-516e473943df?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/49529a0b-6020-48f0-8d5a-516e473943df/report?project_id=browser"
+    },
+    {
+      "method": "POST",
+      "path": "events"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/db1ccd50-9f1e-42b3-a2e5-83f2d5de0683?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/db1ccd50-9f1e-42b3-a2e5-83f2d5de0683/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/db1ccd50-9f1e-42b3-a2e5-83f2d5de0683?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/db1ccd50-9f1e-42b3-a2e5-83f2d5de0683/report?project_id=browser"
+    },
+    {
+      "method": "POST",
+      "path": "tasks/db1ccd50-9f1e-42b3-a2e5-83f2d5de0683/cancel?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/db1ccd50-9f1e-42b3-a2e5-83f2d5de0683?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/db1ccd50-9f1e-42b3-a2e5-83f2d5de0683/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "tasks?project_id=browser&limit=100"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/db1ccd50-9f1e-42b3-a2e5-83f2d5de0683?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/db1ccd50-9f1e-42b3-a2e5-83f2d5de0683/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "tasks?project_id=browser&limit=100"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/db1ccd50-9f1e-42b3-a2e5-83f2d5de0683?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/db1ccd50-9f1e-42b3-a2e5-83f2d5de0683/report?project_id=browser"
+    }
+  ],
+  "real_model": false,
+  "real_sources": false,
+  "real_kernel_isolation": false,
+  "boundary": "real browser + HTTP + SQLite; synthetic model/sources and simulated OS process boundary",
+  "elapsed_seconds": 14.447
+}

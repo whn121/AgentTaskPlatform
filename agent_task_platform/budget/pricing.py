@@ -1,4 +1,4 @@
-"""Versioned synthetic pricing for control tests, not a provider price list."""
+"""Versioned integer token rates, supplied by an operator, never fetched prices."""
 from dataclasses import dataclass
 
 from ..domain.errors import InvalidInput
@@ -6,7 +6,7 @@ from ..domain.types import identifier, integer
 
 
 @dataclass(frozen=True)
-class SyntheticPrice:
+class TokenPrice:
     version: str
     uncached_input_per_million: int
     cached_input_per_million: int
@@ -31,3 +31,7 @@ class SyntheticPrice:
         worst_input = max(self.cached_input_per_million, self.uncached_input_per_million)
         return integer((input_tokens * worst_input + max_output * self.output_per_million + 999_999)
                        // 1_000_000, "upper_bound")
+
+
+# Compatibility for historical control fixtures; identical fields/arithmetic.
+SyntheticPrice = TokenPrice

@@ -1,0 +1,1626 @@
+{
+  "mode": "offline_reference_policy_and_simulated_process_boundary",
+  "source_validation": "actual local simulations, imported snapshots and persisted Runtime evidence",
+  "real_model_verified": false,
+  "real_linux_verified": false,
+  "production_verified": false,
+  "samples": 20,
+  "correct": 20,
+  "investigation_success_rate": 1.0,
+  "root_accuracy": 1.0,
+  "unknown_accuracy": 1.0,
+  "false_root_rate": 0.0,
+  "traceability": 1.0,
+  "evidence_sufficiency": 1.0,
+  "recovery_success_rate": 1.0,
+  "recovery_mode": "actual database close/reopen after persisted response; graceful interruption, not process crash",
+  "crash_recovery_verified": false,
+  "recoveries": [
+    {
+      "case": "service_unavailable-full",
+      "success": true,
+      "model_calls_before": 1,
+      "model_calls_after": 3,
+      "persisted_model_attempts": 4,
+      "tool_attempts": 6
+    },
+    {
+      "case": "error_rate-full",
+      "success": true,
+      "model_calls_before": 1,
+      "model_calls_after": 3,
+      "persisted_model_attempts": 4,
+      "tool_attempts": 6
+    },
+    {
+      "case": "latency-full",
+      "success": true,
+      "model_calls_before": 1,
+      "model_calls_after": 3,
+      "persisted_model_attempts": 4,
+      "tool_attempts": 6
+    },
+    {
+      "case": "database-full",
+      "success": true,
+      "model_calls_before": 1,
+      "model_calls_after": 3,
+      "persisted_model_attempts": 4,
+      "tool_attempts": 6
+    },
+    {
+      "case": "cache-full",
+      "success": true,
+      "model_calls_before": 1,
+      "model_calls_after": 3,
+      "persisted_model_attempts": 4,
+      "tool_attempts": 6
+    },
+    {
+      "case": "dependency-full",
+      "success": true,
+      "model_calls_before": 1,
+      "model_calls_after": 3,
+      "persisted_model_attempts": 4,
+      "tool_attempts": 6
+    },
+    {
+      "case": "resource-full",
+      "success": true,
+      "model_calls_before": 1,
+      "model_calls_after": 3,
+      "persisted_model_attempts": 4,
+      "tool_attempts": 6
+    },
+    {
+      "case": "deployment-full",
+      "success": true,
+      "model_calls_before": 1,
+      "model_calls_after": 3,
+      "persisted_model_attempts": 4,
+      "tool_attempts": 6
+    },
+    {
+      "case": "trace-full",
+      "success": true,
+      "model_calls_before": 1,
+      "model_calls_after": 3,
+      "persisted_model_attempts": 4,
+      "tool_attempts": 6
+    },
+    {
+      "case": "combined-full",
+      "success": true,
+      "model_calls_before": 1,
+      "model_calls_after": 3,
+      "persisted_model_attempts": 4,
+      "tool_attempts": 6
+    }
+  ],
+  "human_baseline": null,
+  "ordinary_llm_baseline": null,
+  "token_unit": "synthetic_reference_character_units; not provider tokens",
+  "monetary_cost": null,
+  "results": [
+    {
+      "case": "service_unavailable-full",
+      "task_id": "c6cd6bcb-3b89-4366-93e5-eda2142eb1ab",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "root_cause_supported",
+      "outcome": "root_cause_supported",
+      "predicted_roots": [
+        "listener_disabled"
+      ],
+      "cited": 2,
+      "traceable": 2,
+      "acquired": 6,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 1.047324,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 23664,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 5235,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 2183,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 547,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 6,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "403574e27365d83a06cfd8a57b465486260a3758a9dd2e1ec9e0b92fe4f575ed"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "root_cause_supported",
+        "recommendations": [],
+        "scope": "Requests cannot reach the service listener.",
+        "supported_root_causes": [
+          {
+            "cause_id": "listener_disabled",
+            "confidence": "supported_by_source_replay",
+            "counter_refs": [],
+            "support_refs": [
+              "73bc6c1591e94447a0e55e4cd6949065293c38940883d167f4c82baf4153cf80"
+            ],
+            "verification_refs": [
+              "73bc6c1591e94447a0e55e4cd6949065293c38940883d167f4c82baf4153cf80"
+            ]
+          }
+        ]
+      },
+      "markdown": "# Investigation\n\nOutcome: root_cause_supported\n\nScope: Requests cannot reach the service listener.\n\n## Source-supported cause\n\nlistener_disabled\n\nConfidence: supported_by_source_replay\n\nEvidence: 73bc6c1591e94447a0e55e4cd6949065293c38940883d167f4c82baf4153cf80, 73bc6c1591e94447a0e55e4cd6949065293c38940883d167f4c82baf4153cf80\n\n## Evidence\n\n- 403574e27365d83a06cfd8a57b465486260a3758a9dd2e1ec9e0b92fe4f575ed — observations/metrics.jsonl:1 (tool c7c0247c-699d-4740-a556-3d037c0076f0, acquired 1796727520756433)\n- 5d0f69cfadcf977eaae232f838594b40177f15e6ea9c9eafcce4f7931f78c96e — observations/service.jsonl:1 (tool 8c17bce7-46a4-4bb5-989c-ff19d831c87e, acquired 1796727521066142)\n- 73bc6c1591e94447a0e55e4cd6949065293c38940883d167f4c82baf4153cf80 — observations/replay.jsonl:1 (tool 18c3165d-3b72-418e-a642-34e25b5967f6, acquired 1796727521154607)\n- 7ba5b12e5fd24109b2fc117880518e5a0623f82b6a3a7986638288d042fc2848 — observations/deployments.jsonl:1 (tool 20e48c05-855a-4777-8252-0ae0ab6f6c9f, acquired 1796727521004376)\n- 93ec57d7e35206213a23f246d0700bbe878d41ea1f07a56210a6b460d015f43c — logs/service.jsonl:1 (tool 1854bf62-b61d-40a4-9a6b-ea2af9feca45, acquired 1796727520689775)\n- 95b56969f44cde05fbf73547e4bfd1d0e2b57fedfb51fbe6733b3184b94c6aa4 — observations/traces.jsonl:1 (tool b401499e-7f42-405c-9170-b4785cd55ae0, acquired 1796727520813270)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "service_unavailable-missing",
+      "task_id": "23bd91ac-8b55-4afb-9d3f-b96b97b68862",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "insufficient_evidence",
+      "outcome": "insufficient_evidence",
+      "predicted_roots": [],
+      "cited": 1,
+      "traceable": 1,
+      "acquired": 5,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 1.046569,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 22295,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 4932,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 1793,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 450,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 5,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "355f0bb0443ab5fb42d3c59f4caf9439d65eed0a823ed05a232c8c64560e1e46"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "insufficient_evidence",
+        "recommendations": [],
+        "scope": "Requests cannot reach the service listener.",
+        "supported_root_causes": []
+      },
+      "markdown": "# Investigation\n\nOutcome: insufficient_evidence\n\nScope: Requests cannot reach the service listener.\n\n## Evidence\n\n- 355f0bb0443ab5fb42d3c59f4caf9439d65eed0a823ed05a232c8c64560e1e46 — logs/service.jsonl:1 (tool 4f983773-1707-4bb3-afd9-3f5bc8e23926, acquired 1796727521736252)\n- 38b8c8b2857da7cf139bb16250b1f4ac8ffebf3fecaf369ec10b3d2471aa7d2b — observations/service.jsonl:1 (tool 4b4c8799-1172-4a07-8792-e294114813cc, acquired 1796727522193912)\n- a376a52bb0de15a5ec10c2ff0b7f64989ad15f7f2fdfef6afbed77a48bdfcb26 — observations/metrics.jsonl:1 (tool bce8666a-67ff-45bd-bedb-a04888ed6bef, acquired 1796727521813632)\n- c9eca5d523c8b42fa500a2181efc03e09fbf661c9c3ca60671a23a4e2d814ba5 — observations/deployments.jsonl:1 (tool a8fc8412-0e84-4bb5-bde9-39804a333b16, acquired 1796727522112952)\n- d3b308b83399f7344aaa6ec43942f022ab835f80f94389d5d30fb643d9b59547 — observations/traces.jsonl:1 (tool a74873bd-0be9-4297-a9b9-b2c75233b24c, acquired 1796727521907913)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "error_rate-full",
+      "task_id": "24d252c4-18c3-4d21-9980-bf685e0e558c",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "root_cause_supported",
+      "outcome": "root_cause_supported",
+      "predicted_roots": [
+        "schema_revision_mismatch"
+      ],
+      "cited": 2,
+      "traceable": 2,
+      "acquired": 6,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 0.963951,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 23712,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 5247,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 2199,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 551,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 6,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "088f1ffb78fc1b147351beb2e980777b1a1b9344d5d242c438c81311c720068a"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "root_cause_supported",
+        "recommendations": [],
+        "scope": "A request schema rollout causes validation failures.",
+        "supported_root_causes": [
+          {
+            "cause_id": "schema_revision_mismatch",
+            "confidence": "supported_by_source_replay",
+            "counter_refs": [],
+            "support_refs": [
+              "d305f9385b919c1d21c45438399c3ca273cab45933c9a1ae29387bb724e10e9a"
+            ],
+            "verification_refs": [
+              "d305f9385b919c1d21c45438399c3ca273cab45933c9a1ae29387bb724e10e9a"
+            ]
+          }
+        ]
+      },
+      "markdown": "# Investigation\n\nOutcome: root_cause_supported\n\nScope: A request schema rollout causes validation failures.\n\n## Source-supported cause\n\nschema_revision_mismatch\n\nConfidence: supported_by_source_replay\n\nEvidence: d305f9385b919c1d21c45438399c3ca273cab45933c9a1ae29387bb724e10e9a, d305f9385b919c1d21c45438399c3ca273cab45933c9a1ae29387bb724e10e9a\n\n## Evidence\n\n- 088f1ffb78fc1b147351beb2e980777b1a1b9344d5d242c438c81311c720068a — observations/deployments.jsonl:1 (tool 180101e9-23e9-4a30-bee9-d9a297c5567c, acquired 1796727523016850)\n- ad8503f63e742c573c49a7743326674ab2db39d2e73a72800c0ba5d3828737cd — logs/service.jsonl:1 (tool 6bf847f4-a60f-4353-ab5a-baebcc2364ec, acquired 1796727522687398)\n- c108c7450302ebde5057cbd00b854494b638c5ca224c35d116b14db86ce9a4ce — observations/metrics.jsonl:1 (tool 182dea51-a75f-46bf-8c62-9207ee9c3243, acquired 1796727522750577)\n- d305f9385b919c1d21c45438399c3ca273cab45933c9a1ae29387bb724e10e9a — observations/replay.jsonl:1 (tool 1966e247-bf5d-41e8-b1ab-777bd3203316, acquired 1796727523156859)\n- f33ed3f7e24d642b3e937604243fe496315686c2ed1c0dd715871e19ad9f3682 — observations/service.jsonl:1 (tool 0bd4ec6e-ab4a-4c0e-8725-84a76430b392, acquired 1796727523081271)\n- fe36a54eb88bef56d67a784783eab25f42562003fae97c193238f6afaf496af2 — observations/traces.jsonl:1 (tool 6271f6ed-488b-49ce-9585-522797b921f4, acquired 1796727522814607)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "error_rate-missing",
+      "task_id": "25278029-9913-4ee8-b04f-ca205cc5f167",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "insufficient_evidence",
+      "outcome": "insufficient_evidence",
+      "predicted_roots": [],
+      "cited": 1,
+      "traceable": 1,
+      "acquired": 5,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 0.907224,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 22338,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 4944,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 1802,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 452,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 5,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "45b796b7d3d687df1125d77ca6129a22ebe0e650e938746bebf499c54a2c6786"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "insufficient_evidence",
+        "recommendations": [],
+        "scope": "A request schema rollout causes validation failures.",
+        "supported_root_causes": []
+      },
+      "markdown": "# Investigation\n\nOutcome: insufficient_evidence\n\nScope: A request schema rollout causes validation failures.\n\n## Evidence\n\n- 45b796b7d3d687df1125d77ca6129a22ebe0e650e938746bebf499c54a2c6786 — logs/service.jsonl:1 (tool 34402778-4077-411d-8f43-6ca86dd4773a, acquired 1796727523685851)\n- 5381533cca9e7849ab1d8a8a670a5ce1ca3141fc0f48ec8db9bc93ad310d02e6 — observations/metrics.jsonl:1 (tool 17669562-7522-4ebf-880c-26a5130b0083, acquired 1796727523754441)\n- 58093eaf63fe94812db3bcae19197478eb4f9ecdb228c71a44e4751e7d2a6440 — observations/traces.jsonl:1 (tool 6bf78981-aced-428f-b773-b88af20b6478, acquired 1796727523818457)\n- 60c78068c23e0f68822e65d5677d69f7123dafe72a49580e8275dae1720d9ca9 — observations/deployments.jsonl:1 (tool 4c8d8cad-ac9a-48fc-9d7f-c5de59708fc0, acquired 1796727524001592)\n- f0edbcc4b30582a8c6d41f10ce4e0dfd50be512d05d22df67f0b0923dc62f464 — observations/service.jsonl:1 (tool 64909e5d-d714-4401-9462-c8ce5a161ccf, acquired 1796727524060680)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "latency-full",
+      "task_id": "98c02297-95e8-45ad-b014-2dbd3561fcce",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "root_cause_supported",
+      "outcome": "root_cause_supported",
+      "predicted_roots": [
+        "deadline_below_processing_time"
+      ],
+      "cited": 2,
+      "traceable": 2,
+      "acquired": 6,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 0.988757,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 23691,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 5241,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 2201,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 552,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 6,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "485fbc57f63ef18b304aa65bc45b407f772a94269ac4df9f81252063ec57d562"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "root_cause_supported",
+        "recommendations": [],
+        "scope": "Processing exceeds the configured read deadline.",
+        "supported_root_causes": [
+          {
+            "cause_id": "deadline_below_processing_time",
+            "confidence": "supported_by_source_replay",
+            "counter_refs": [],
+            "support_refs": [
+              "e7c88184dcb6eb37f8d1d7eb89ae14a92e3b01b2edf0e2a03396016c55f09b7f"
+            ],
+            "verification_refs": [
+              "e7c88184dcb6eb37f8d1d7eb89ae14a92e3b01b2edf0e2a03396016c55f09b7f"
+            ]
+          }
+        ]
+      },
+      "markdown": "# Investigation\n\nOutcome: root_cause_supported\n\nScope: Processing exceeds the configured read deadline.\n\n## Source-supported cause\n\ndeadline_below_processing_time\n\nConfidence: supported_by_source_replay\n\nEvidence: e7c88184dcb6eb37f8d1d7eb89ae14a92e3b01b2edf0e2a03396016c55f09b7f, e7c88184dcb6eb37f8d1d7eb89ae14a92e3b01b2edf0e2a03396016c55f09b7f\n\n## Evidence\n\n- 485fbc57f63ef18b304aa65bc45b407f772a94269ac4df9f81252063ec57d562 — observations/deployments.jsonl:1 (tool 3cbf8026-5c08-4f8b-8a07-edaad1cc2ae0, acquired 1796727524934038)\n- 660cf70691394104d2d5deec306ec54a9c90a38a9891d4c57f430e520df12c16 — observations/traces.jsonl:1 (tool fcd7f05f-3511-44a8-8e90-fa8e62cafcb7, acquired 1796727524738174)\n- 85779dda28a50de68f59e6cea9aeda274ddaf9a379a6caad38b43063621d20c4 — observations/metrics.jsonl:1 (tool 795eb322-d571-4af8-bac5-f62f8728775a, acquired 1796727524665746)\n- c03d24b2c4472300b1ddd381082079075f8870e9472b8c976dd96c3c4bffb245 — logs/service.jsonl:1 (tool 10ddf961-4633-4cca-a0d7-00c3f6b389b5, acquired 1796727524600851)\n- d279b9a4f36b961725e9b610fd82fb8099419aff154a1a12d90d548cb29d59eb — observations/service.jsonl:1 (tool 789be0aa-9815-4f3e-8657-6e08351adb7a, acquired 1796727524990576)\n- e7c88184dcb6eb37f8d1d7eb89ae14a92e3b01b2edf0e2a03396016c55f09b7f — observations/replay.jsonl:1 (tool 6dcca623-8d92-4875-9c52-a3a235e045f6, acquired 1796727525066119)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "latency-missing",
+      "task_id": "52ac57d0-0fb4-4de5-ba21-4e2561167e4f",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "insufficient_evidence",
+      "outcome": "insufficient_evidence",
+      "predicted_roots": [],
+      "cited": 1,
+      "traceable": 1,
+      "acquired": 5,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 0.993967,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 22318,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 4939,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 1798,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 451,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 5,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "0d5f53fb1c09299092a7d289fe0661f26a706e3fbc71f7736931651ec8d311ec"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "insufficient_evidence",
+        "recommendations": [],
+        "scope": "Processing exceeds the configured read deadline.",
+        "supported_root_causes": []
+      },
+      "markdown": "# Investigation\n\nOutcome: insufficient_evidence\n\nScope: Processing exceeds the configured read deadline.\n\n## Evidence\n\n- 0d5f53fb1c09299092a7d289fe0661f26a706e3fbc71f7736931651ec8d311ec — observations/deployments.jsonl:1 (tool f64c30f6-190b-4070-a68f-a0d1110f4428, acquired 1796727525958735)\n- 3b66c97f33b60090dfcb2af000cf95ed6fc011d81f3a523d67deab1c6ad49123 — logs/service.jsonl:1 (tool a5999e2c-f33b-41c8-80bc-3c538bd10b45, acquired 1796727525614617)\n- 81188f972ca3e0cbf8363865c54eb8046c2ddfd07ba57e7eee54cee3f4cca7a9 — observations/metrics.jsonl:1 (tool efd2355e-2b10-4627-9e68-4d94a81fbb11, acquired 1796727525689171)\n- a38fc0f7a0654597f6acde11e05fc80f872124d7815b6b2f5cc5177c3a7a8e4f — observations/traces.jsonl:1 (tool 81797340-6ca4-40c3-923f-8be1af6da0cf, acquired 1796727525770356)\n- f697e1f3666fd7e2ed30ebd59de34de06465ff39e5566dae3ebc36b6b5ff4d57 — observations/service.jsonl:1 (tool 84c69c77-df5a-4e6e-b9ff-7cbc8ff10076, acquired 1796727526047362)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "database-full",
+      "task_id": "b0ce3b2d-602f-45e0-9929-d1c8104edcdb",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "root_cause_supported",
+      "outcome": "root_cause_supported",
+      "predicted_roots": [
+        "connection_pool_exhausted"
+      ],
+      "cited": 2,
+      "traceable": 2,
+      "acquired": 6,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 1.096273,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 23719,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 5249,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 2205,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 553,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 6,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "0b51e1767c192e077f65798560c989308c10e6176704ce377627ceee0b767f0c"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "root_cause_supported",
+        "recommendations": [],
+        "scope": "Concurrent requests exhaust the database connection pool.",
+        "supported_root_causes": [
+          {
+            "cause_id": "connection_pool_exhausted",
+            "confidence": "supported_by_source_replay",
+            "counter_refs": [],
+            "support_refs": [
+              "4d2acda2d1226946caca018306764037a52960736f549467f71a4936001c291f"
+            ],
+            "verification_refs": [
+              "4d2acda2d1226946caca018306764037a52960736f549467f71a4936001c291f"
+            ]
+          }
+        ]
+      },
+      "markdown": "# Investigation\n\nOutcome: root_cause_supported\n\nScope: Concurrent requests exhaust the database connection pool.\n\n## Source-supported cause\n\nconnection_pool_exhausted\n\nConfidence: supported_by_source_replay\n\nEvidence: 4d2acda2d1226946caca018306764037a52960736f549467f71a4936001c291f, 4d2acda2d1226946caca018306764037a52960736f549467f71a4936001c291f\n\n## Evidence\n\n- 0b51e1767c192e077f65798560c989308c10e6176704ce377627ceee0b767f0c — observations/traces.jsonl:1 (tool 229107b2-6092-49fa-a49f-dcec33d02930, acquired 1796727528424603)\n- 4d2acda2d1226946caca018306764037a52960736f549467f71a4936001c291f — observations/replay.jsonl:1 (tool 91c1e60f-26e2-451b-be25-4fc4fba42018, acquired 1796727528812395)\n- 61cf437ca947427705753fe638b279e6f159edf2f41ace6929d53b7b5c2fab45 — observations/service.jsonl:1 (tool 73bc22fe-9629-4a9d-babe-911f4f0f7ddb, acquired 1796727528742358)\n- 69672e442ab1ffff6a151cb817620f0f6bea486e9ed339682872e5eb7f2445f6 — observations/deployments.jsonl:1 (tool 85af1188-f1c2-488b-8b8b-8cf63494a9f9, acquired 1796727528657736)\n- ca29a9f88104ca122609e3207d838eb226b8354afab40fbb0ea19f92add6806b — logs/service.jsonl:1 (tool a2fc533f-f415-46da-b345-375f0134749b, acquired 1796727528296393)\n- e0ffb3a178c6b7ad93ab70bbc68f63bf05fd01c6260126ec3b71ae04cc902f4a — observations/metrics.jsonl:1 (tool 2148b11c-2a07-4c84-8add-3ce0d1fbc481, acquired 1796727528367754)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "database-missing",
+      "task_id": "c54ab5ae-476f-43c0-8db2-b5b68d237785",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "insufficient_evidence",
+      "outcome": "insufficient_evidence",
+      "predicted_roots": [],
+      "cited": 1,
+      "traceable": 1,
+      "acquired": 5,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 1.057525,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 22352,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 4946,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 1807,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 454,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 5,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "1e00a39ba593c18693417877312bea35eeaabe4ae90208ffbb4cfcc4da6b5517"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "insufficient_evidence",
+        "recommendations": [],
+        "scope": "Concurrent requests exhaust the database connection pool.",
+        "supported_root_causes": []
+      },
+      "markdown": "# Investigation\n\nOutcome: insufficient_evidence\n\nScope: Concurrent requests exhaust the database connection pool.\n\n## Evidence\n\n- 1e00a39ba593c18693417877312bea35eeaabe4ae90208ffbb4cfcc4da6b5517 — logs/service.jsonl:1 (tool 2c69f4f9-a4a8-4ead-9c33-793ec7678eb5, acquired 1796727529369955)\n- 5fa639abf477f67b9d165b80306cb22d44ef6dfc23d8a822211521301eb09f33 — observations/traces.jsonl:1 (tool adbef2e5-704b-4f83-9936-6e0df2d64d1a, acquired 1796727529520415)\n- 7ef68fb1db1506d6d6dbb1bf1456612212aae9477612cb1266a69dfb58bc65d1 — observations/metrics.jsonl:1 (tool a8a29913-3cb4-4f10-a48a-1ea533a6f1eb, acquired 1796727529448037)\n- 92de2a6f2a9e23054f51b54d1c3646672465dcdd8fa0efc983cffd66431b25b0 — observations/deployments.jsonl:1 (tool 060fd566-a648-4ee6-8b46-036564bd955e, acquired 1796727529801930)\n- f275dccfd5248aa0bf48bd4227928038a533ecc3cd60b580bf4b858f46fe1b9a — observations/service.jsonl:1 (tool 6195f032-4b40-42ad-9b59-450ba392a1dd, acquired 1796727529867907)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "cache-full",
+      "task_id": "aecbfcf3-9f17-420b-bc6b-db08ecbff5c2",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "root_cause_supported",
+      "outcome": "root_cause_supported",
+      "predicted_roots": [
+        "stale_cache_generation"
+      ],
+      "cited": 2,
+      "traceable": 2,
+      "acquired": 6,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 1.062276,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 23695,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 5243,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 2194,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 550,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 6,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "705e1525f274432dfecfb691abbe3d0511f1b77738590ec5667a663e40b9f114"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "root_cause_supported",
+        "recommendations": [],
+        "scope": "Cached records use an obsolete schema generation.",
+        "supported_root_causes": [
+          {
+            "cause_id": "stale_cache_generation",
+            "confidence": "supported_by_source_replay",
+            "counter_refs": [],
+            "support_refs": [
+              "a450ba907f0b200eb668b72604fefee781e591643c484d9b4ed460bd1e9f352a"
+            ],
+            "verification_refs": [
+              "a450ba907f0b200eb668b72604fefee781e591643c484d9b4ed460bd1e9f352a"
+            ]
+          }
+        ]
+      },
+      "markdown": "# Investigation\n\nOutcome: root_cause_supported\n\nScope: Cached records use an obsolete schema generation.\n\n## Source-supported cause\n\nstale_cache_generation\n\nConfidence: supported_by_source_replay\n\nEvidence: a450ba907f0b200eb668b72604fefee781e591643c484d9b4ed460bd1e9f352a, a450ba907f0b200eb668b72604fefee781e591643c484d9b4ed460bd1e9f352a\n\n## Evidence\n\n- 705e1525f274432dfecfb691abbe3d0511f1b77738590ec5667a663e40b9f114 — observations/deployments.jsonl:1 (tool 0d3ef6d5-6b47-47e7-82cb-6eaca13e3762, acquired 1796727530773269)\n- 8eb4d342f272039ed4de5f6b747e45527e64b2deb633272c2aa7512fc4556599 — logs/service.jsonl:1 (tool 9ffeb958-031e-4b61-9eba-2fcabbbfb536, acquired 1796727530422298)\n- a450ba907f0b200eb668b72604fefee781e591643c484d9b4ed460bd1e9f352a — observations/replay.jsonl:1 (tool e903c0b6-20c5-428c-b9ac-9bef8f63bb9e, acquired 1796727530915243)\n- edef59c03325306dddd86cb9762bb1e61e857ef907bfb6dd3b3e51d95d7cefc2 — observations/traces.jsonl:1 (tool 431c1cd0-a304-463c-a760-731692c0ab0a, acquired 1796727530557266)\n- f9cdc4caedeaddbba3d89884d819c495f19d4583e7b2b64dfceabde27c682d07 — observations/metrics.jsonl:1 (tool c8472181-f391-498a-b305-192430ea41bf, acquired 1796727530488369)\n- fdca0566a4a0f988fe388f0af256547e7a16fd7844a2aee4a204e533a5f16ccb — observations/service.jsonl:1 (tool 29d1dd68-7e48-4675-967c-642a32d6e781, acquired 1796727530851710)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "cache-missing",
+      "task_id": "fcf52ca1-b4c7-46f8-b9ec-7a40fecc6a1c",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "insufficient_evidence",
+      "outcome": "insufficient_evidence",
+      "predicted_roots": [],
+      "cited": 1,
+      "traceable": 1,
+      "acquired": 5,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 1.058521,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 22327,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 4940,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 1799,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 452,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 5,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "4c9f761643ca22954996861a4cf6a031f1028dbc3636b20b847ce269250364ed"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "insufficient_evidence",
+        "recommendations": [],
+        "scope": "Cached records use an obsolete schema generation.",
+        "supported_root_causes": []
+      },
+      "markdown": "# Investigation\n\nOutcome: insufficient_evidence\n\nScope: Cached records use an obsolete schema generation.\n\n## Evidence\n\n- 4c9f761643ca22954996861a4cf6a031f1028dbc3636b20b847ce269250364ed — observations/deployments.jsonl:1 (tool dc8dfb51-f78d-47ae-ac07-005b32ec5197, acquired 1796727531947982)\n- b1e0726cb033040f3d3378f550bccf4da553707e88f8ec2004eb963c8928501f — observations/service.jsonl:1 (tool 84c78f02-bcfd-4fd8-88a2-806d3c9356f4, acquired 1796727532011930)\n- ddc51756497ab0050280f2ed4a56316266a567eaec007e4d873158a76908cbf3 — logs/service.jsonl:1 (tool 389b1341-eb31-4d3a-a8af-2f8b6969f3f4, acquired 1796727531566882)\n- f88d781c53ff1fd9ae33326b81992205dafe617095d5d6ce0d594d192251628e — observations/metrics.jsonl:1 (tool 31e9a937-1f83-4ee0-8da5-c039be044fdc, acquired 1796727531641079)\n- faaceac56b1985492143513331380d344e6edb579b2322f73f035141b5fc2a24 — observations/traces.jsonl:1 (tool fec038bf-fcc0-4067-b571-133db726c8a9, acquired 1796727531726920)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "dependency-full",
+      "task_id": "f5e5c635-63a5-429b-8133-81f928202048",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "root_cause_supported",
+      "outcome": "root_cause_supported",
+      "predicted_roots": [
+        "dependency_unavailable"
+      ],
+      "cited": 2,
+      "traceable": 2,
+      "acquired": 6,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 1.023158,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 23756,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 5257,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 2207,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 553,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 6,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "2b36a0269a0d640e0b144f5886ce035342ba09760eee94fd0ec9043f2eac57c7"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "root_cause_supported",
+        "recommendations": [],
+        "scope": "An upstream returns errors while the local service is healthy.",
+        "supported_root_causes": [
+          {
+            "cause_id": "dependency_unavailable",
+            "confidence": "supported_by_source_replay",
+            "counter_refs": [],
+            "support_refs": [
+              "8f6790db9862da5b0144a6dd6a957ceb627cd731fffe1fa9282a514a1346bd5c"
+            ],
+            "verification_refs": [
+              "8f6790db9862da5b0144a6dd6a957ceb627cd731fffe1fa9282a514a1346bd5c"
+            ]
+          }
+        ]
+      },
+      "markdown": "# Investigation\n\nOutcome: root_cause_supported\n\nScope: An upstream returns errors while the local service is healthy.\n\n## Source-supported cause\n\ndependency_unavailable\n\nConfidence: supported_by_source_replay\n\nEvidence: 8f6790db9862da5b0144a6dd6a957ceb627cd731fffe1fa9282a514a1346bd5c, 8f6790db9862da5b0144a6dd6a957ceb627cd731fffe1fa9282a514a1346bd5c\n\n## Evidence\n\n- 2b36a0269a0d640e0b144f5886ce035342ba09760eee94fd0ec9043f2eac57c7 — logs/service.jsonl:1 (tool 8001fe6f-9c63-4d3f-ba8e-33258c866e83, acquired 1796727532518432)\n- 8f6790db9862da5b0144a6dd6a957ceb627cd731fffe1fa9282a514a1346bd5c — observations/replay.jsonl:1 (tool 0c16ba86-36e9-4e13-8992-9fba9b8c5ac0, acquired 1796727532993857)\n- b1410e4cc82c0d4fbf60499aec6f4ba06b4d8be413fbdf3b798dbc70a5d7a995 — observations/traces.jsonl:1 (tool fec64a86-e8e7-4985-a4dc-f4abd8c40d9e, acquired 1796727532663480)\n- ba18460f766200c39fe74a68f9f69b96aced404cbb0b4ea7442ab4fb5b3cb86c — observations/service.jsonl:1 (tool d121357a-506f-449a-b9fa-0dc1348cc54c, acquired 1796727532920251)\n- d35a17e08a3b518b07a93d06ff9891bc25fad43f98dc38cd472feea5c547be60 — observations/deployments.jsonl:1 (tool 0dc4a86c-e484-4f22-b867-a4dc17dc6482, acquired 1796727532855812)\n- e82aa0b224c3fed2704f230760b31d88c9256369280b0a2649136668afcfb846 — observations/metrics.jsonl:1 (tool ea1c702f-b20c-4163-aa81-16faffda4a2f, acquired 1796727532591413)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "dependency-missing",
+      "task_id": "d97510ba-a9c7-4198-a7fd-d38627c8ef4f",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "insufficient_evidence",
+      "outcome": "insufficient_evidence",
+      "predicted_roots": [],
+      "cited": 1,
+      "traceable": 1,
+      "acquired": 5,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 1.110204,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 22384,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 4955,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 1812,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 455,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 5,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "3e6cb29362991db438d496207be282114d4738d27239d0162a46228de1db2a06"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "insufficient_evidence",
+        "recommendations": [],
+        "scope": "An upstream returns errors while the local service is healthy.",
+        "supported_root_causes": []
+      },
+      "markdown": "# Investigation\n\nOutcome: insufficient_evidence\n\nScope: An upstream returns errors while the local service is healthy.\n\n## Evidence\n\n- 3e6cb29362991db438d496207be282114d4738d27239d0162a46228de1db2a06 — observations/deployments.jsonl:1 (tool 28046445-a6fa-4504-b003-c6eabdadc802, acquired 1796727534008556)\n- 656af53e697b1acce782ece7f10cffd7388ab2bb7dd474ac5f609555d7b30fe9 — logs/service.jsonl:1 (tool 872f7825-4d15-4953-9f7c-235503d017f4, acquired 1796727533616939)\n- 679aa12b702a02f5ddd7143fc0961ab363e45cb66909d33356a1ef5abc3fa6e0 — observations/traces.jsonl:1 (tool 9f052732-5d94-4386-9662-73a895f3e000, acquired 1796727533789537)\n- 84d391aa206dce58a6fe538d31780206515923844f4f200740df62d4b6175b63 — observations/metrics.jsonl:1 (tool 8eae2638-d999-429e-a671-60481ae64c9b, acquired 1796727533701806)\n- 96cec962c39dd399b119daafbc8938e8eb22e77f59fc56067dee35e9e00626c3 — observations/service.jsonl:1 (tool d617ace7-6eb4-4395-b4f9-6445da18b6b6, acquired 1796727534096425)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "resource-full",
+      "task_id": "efe85ab9-fb12-4230-bf92-cf666f303400",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "root_cause_supported",
+      "outcome": "root_cause_supported",
+      "predicted_roots": [
+        "memory_limit_exceeded"
+      ],
+      "cited": 2,
+      "traceable": 2,
+      "acquired": 6,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 1.031574,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 23707,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 5245,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 2196,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 550,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 6,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "069bc0c65f7d43b60835e5217178f8609624ebeaa6ae9fd2ecaa71b377a38794"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "root_cause_supported",
+        "recommendations": [],
+        "scope": "Per-request memory demand exceeds an instance limit.",
+        "supported_root_causes": [
+          {
+            "cause_id": "memory_limit_exceeded",
+            "confidence": "supported_by_source_replay",
+            "counter_refs": [],
+            "support_refs": [
+              "ad8ac5a685aa6cec8e3c12df9ea5741e2d1030fba69613b07099dad8a8648e3d"
+            ],
+            "verification_refs": [
+              "ad8ac5a685aa6cec8e3c12df9ea5741e2d1030fba69613b07099dad8a8648e3d"
+            ]
+          }
+        ]
+      },
+      "markdown": "# Investigation\n\nOutcome: root_cause_supported\n\nScope: Per-request memory demand exceeds an instance limit.\n\n## Source-supported cause\n\nmemory_limit_exceeded\n\nConfidence: supported_by_source_replay\n\nEvidence: ad8ac5a685aa6cec8e3c12df9ea5741e2d1030fba69613b07099dad8a8648e3d, ad8ac5a685aa6cec8e3c12df9ea5741e2d1030fba69613b07099dad8a8648e3d\n\n## Evidence\n\n- 069bc0c65f7d43b60835e5217178f8609624ebeaa6ae9fd2ecaa71b377a38794 — observations/metrics.jsonl:1 (tool 1901ee0f-43eb-423a-9fa8-b635b165f9e5, acquired 1796727534748569)\n- 0f5af178fed2c0f184e7e1e0bc20534e2d98611e82f8d66b6cee148f60ff6bc6 — observations/deployments.jsonl:1 (tool cb1637fd-c99b-4d2c-9a69-127c44eb0e61, acquired 1796727535021439)\n- 35bd509d0985532b2f4c351f901a1d556dba6350c22696645f9bf1fda5c80c56 — observations/service.jsonl:1 (tool ece6e407-8631-47f0-84dc-eb42f97389bf, acquired 1796727535090397)\n- 675cbc9ec3319f53a92fcffad2cb47330d2c428907522706054c8de9718ba30d — logs/service.jsonl:1 (tool 4706e12f-79d9-406c-a5a0-6b68d02bc9a5, acquired 1796727534675300)\n- a495f60abd33b2324c6dba3da2bf69f06f56831ed5cbb11b8b3b8360b70df14d — observations/traces.jsonl:1 (tool 17f8e665-ea70-42aa-990c-ce80de42a922, acquired 1796727534811008)\n- ad8ac5a685aa6cec8e3c12df9ea5741e2d1030fba69613b07099dad8a8648e3d — observations/replay.jsonl:1 (tool 9ceb921b-814a-41e3-91f7-b77852d450d2, acquired 1796727535169295)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "resource-missing",
+      "task_id": "d6f3a233-10b1-4af7-b15b-6cce07a75dc9",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "insufficient_evidence",
+      "outcome": "insufficient_evidence",
+      "predicted_roots": [],
+      "cited": 1,
+      "traceable": 1,
+      "acquired": 5,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 1.128299,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 22338,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 4944,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 1802,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 452,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 5,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "4f137882dbc5370679fdae1504af24e0fa555eef9463a9e620c1da596368a077"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "insufficient_evidence",
+        "recommendations": [],
+        "scope": "Per-request memory demand exceeds an instance limit.",
+        "supported_root_causes": []
+      },
+      "markdown": "# Investigation\n\nOutcome: insufficient_evidence\n\nScope: Per-request memory demand exceeds an instance limit.\n\n## Evidence\n\n- 4f137882dbc5370679fdae1504af24e0fa555eef9463a9e620c1da596368a077 — logs/service.jsonl:1 (tool c4af29d9-382f-4112-aaf1-71a8b61c99a2, acquired 1796727535770068)\n- 640dc62a7b48d81215fe30891c8349b27d462cffbbaf721bad644571b229c8e4 — observations/service.jsonl:1 (tool 41a5239a-e4ed-4c3b-a8f8-8f3bb9c2842f, acquired 1796727536272648)\n- 6c9b0278bb5d641d8f5b69c094515d0b8e79b8b314baf46415c76c77ab6df04d — observations/metrics.jsonl:1 (tool 931acd7e-2884-4fe0-b310-dcec010d637a, acquired 1796727535859437)\n- d407e7913b822a199a14db899d732e30cb97e13d858bb95bf1c0a6da2ce17c85 — observations/deployments.jsonl:1 (tool 05458aed-32a3-40dc-9056-fff60136e40d, acquired 1796727536196507)\n- e1a0263d0f1f7f85586e0ddc2df1c996577bf56cea5d33b5b11e2f64efe9da76 — observations/traces.jsonl:1 (tool d2e2730a-fdb0-4ef6-a708-e3ad65566dad, acquired 1796727535967887)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "deployment-full",
+      "task_id": "db3be561-df31-4ce1-9413-ccea61f3dc4d",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "root_cause_supported",
+      "outcome": "root_cause_supported",
+      "predicted_roots": [
+        "route_removed_by_revision"
+      ],
+      "cited": 2,
+      "traceable": 2,
+      "acquired": 6,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 1.024006,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 23643,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 5229,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 2186,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 548,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 6,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "48db6f6b14e4ded754d9f103ac08a71e7fbc68b8abfc8c26ff80073333d36d5e"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "root_cause_supported",
+        "recommendations": [],
+        "scope": "A deployment removes a required route.",
+        "supported_root_causes": [
+          {
+            "cause_id": "route_removed_by_revision",
+            "confidence": "supported_by_source_replay",
+            "counter_refs": [],
+            "support_refs": [
+              "a1d3f0d32d518074573b9046caba5826bf6bdf67a74d02728165ae08ea529f88"
+            ],
+            "verification_refs": [
+              "a1d3f0d32d518074573b9046caba5826bf6bdf67a74d02728165ae08ea529f88"
+            ]
+          }
+        ]
+      },
+      "markdown": "# Investigation\n\nOutcome: root_cause_supported\n\nScope: A deployment removes a required route.\n\n## Source-supported cause\n\nroute_removed_by_revision\n\nConfidence: supported_by_source_replay\n\nEvidence: a1d3f0d32d518074573b9046caba5826bf6bdf67a74d02728165ae08ea529f88, a1d3f0d32d518074573b9046caba5826bf6bdf67a74d02728165ae08ea529f88\n\n## Evidence\n\n- 48db6f6b14e4ded754d9f103ac08a71e7fbc68b8abfc8c26ff80073333d36d5e — observations/service.jsonl:1 (tool 70b0395d-843a-4059-9d14-e24cec3ab70d, acquired 1796727537230509)\n- 6880b15cc1793ae19590258c19014fe0c37640629680c8d028a7eb2424c3ea08 — observations/deployments.jsonl:1 (tool 83313ca2-2366-4cc5-9953-5904f8a64852, acquired 1796727537157434)\n- 855809ab7c69d6e7afc14a550311bbee740ff357cfdf138e1a807085ef60ec7a — observations/traces.jsonl:1 (tool 3017eeac-82da-4558-a23c-5aa12f164278, acquired 1796727536959398)\n- a1d3f0d32d518074573b9046caba5826bf6bdf67a74d02728165ae08ea529f88 — observations/replay.jsonl:1 (tool cac6c040-675f-4b4f-9d19-e529b020c574, acquired 1796727537307449)\n- e869f4d9b3521ba87791d964f1fc92ef73c106a41c6e2efa333b96231fcab0e8 — logs/service.jsonl:1 (tool 77a9087e-f107-4a61-86ca-ee14da6f90bb, acquired 1796727536824308)\n- f4042481e472cbf716665bba06a72408123a19d5cc3fa338345b39cb45a1a996 — observations/metrics.jsonl:1 (tool 447f2cc3-e503-445a-80f0-6b3a22118e7b, acquired 1796727536883787)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "deployment-missing",
+      "task_id": "1f330a72-39ea-4bf4-bec4-4e477193664f",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "insufficient_evidence",
+      "outcome": "insufficient_evidence",
+      "predicted_roots": [],
+      "cited": 1,
+      "traceable": 1,
+      "acquired": 5,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 0.923893,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 22275,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 4927,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 1788,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 449,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 5,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "763305960fb33be06427c2aebf06c3df95f9524928acd28c3fc740f2f15f6865"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "insufficient_evidence",
+        "recommendations": [],
+        "scope": "A deployment removes a required route.",
+        "supported_root_causes": []
+      },
+      "markdown": "# Investigation\n\nOutcome: insufficient_evidence\n\nScope: A deployment removes a required route.\n\n## Evidence\n\n- 763305960fb33be06427c2aebf06c3df95f9524928acd28c3fc740f2f15f6865 — observations/traces.jsonl:1 (tool f821c9b5-d980-4197-b016-7fedb6303f92, acquired 1796727537955318)\n- bc3e7edfa9127e62a4486369ddc336f7762ae5e619b1d1c70a931dc0f8561c1a — observations/metrics.jsonl:1 (tool 7de15af0-617a-485a-b96c-f73102b2e64c, acquired 1796727537887409)\n- cdddbc54e461710dfaa1017dafbb87509a4bd6d67af1b8be246e8f3cb409e19b — observations/service.jsonl:1 (tool 23244c49-5f30-4535-9aeb-e053fd15944e, acquired 1796727538211186)\n- e1416b7da495bed1d6aae4fbb7cdbcfdab0971a9e3ce06e3009323993146dcd9 — observations/deployments.jsonl:1 (tool b675bd26-66b9-40a1-8557-ad2c3427b5ae, acquired 1796727538140675)\n- fc94b2bd9649494b3195ee58905e7c06fca71bcb949adbbbd2b49b4a76feebf6 — logs/service.jsonl:1 (tool 5db3ac3a-c18c-41b2-b165-f4d61c616353, acquired 1796727537825973)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "trace-full",
+      "task_id": "57aec020-9690-4df4-8f54-69b348c72021",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "root_cause_supported",
+      "outcome": "root_cause_supported",
+      "predicted_roots": [
+        "excessive_sequential_fanout"
+      ],
+      "cited": 2,
+      "traceable": 2,
+      "acquired": 6,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 1.107679,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 23662,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 5234,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 2193,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 550,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 6,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "0cf72156ffb75b8cc5a95b95dabfb3089035203dd4116d5f917a507841ee3151"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "root_cause_supported",
+        "recommendations": [],
+        "scope": "Sequential dependent spans amplify latency.",
+        "supported_root_causes": [
+          {
+            "cause_id": "excessive_sequential_fanout",
+            "confidence": "supported_by_source_replay",
+            "counter_refs": [],
+            "support_refs": [
+              "ff73f8e0daf6f442e9cf47fc462ef0ee02e2a9a3733a586fabe67d09dff176d3"
+            ],
+            "verification_refs": [
+              "ff73f8e0daf6f442e9cf47fc462ef0ee02e2a9a3733a586fabe67d09dff176d3"
+            ]
+          }
+        ]
+      },
+      "markdown": "# Investigation\n\nOutcome: root_cause_supported\n\nScope: Sequential dependent spans amplify latency.\n\n## Source-supported cause\n\nexcessive_sequential_fanout\n\nConfidence: supported_by_source_replay\n\nEvidence: ff73f8e0daf6f442e9cf47fc462ef0ee02e2a9a3733a586fabe67d09dff176d3, ff73f8e0daf6f442e9cf47fc462ef0ee02e2a9a3733a586fabe67d09dff176d3\n\n## Evidence\n\n- 0cf72156ffb75b8cc5a95b95dabfb3089035203dd4116d5f917a507841ee3151 — observations/traces.jsonl:1 (tool 1f787016-01f6-4f2a-9fe8-e6290c57f499, acquired 1796727538971734)\n- 2a6dcf488a34da753222c12b5272284bd9249ae3711144d925a5205c4d68edd5 — observations/service.jsonl:1 (tool bd02a52f-c62b-4203-84df-d222283433ce, acquired 1796727539269852)\n- 812371faecd255ee789f4fd82fdaaeee06362f1edfdb2a41fc540366e1cbcecc — logs/service.jsonl:1 (tool 30b77b92-80ad-4a97-81e1-3441c76f9337, acquired 1796727538840527)\n- d519b47da50cdd24b18efb79491ba4c1844d8caa2849d23d3cb2db3cd59f655e — observations/metrics.jsonl:1 (tool a002c0c9-5801-4707-94f8-cb9d68c1fcd1, acquired 1796727538913388)\n- f8d80dcd8fd96ba829230bba16d84c8fa2145e3324abd5c04eee39b1c90b95b7 — observations/deployments.jsonl:1 (tool ca772545-4a33-4792-922a-8a52d4429226, acquired 1796727539196931)\n- ff73f8e0daf6f442e9cf47fc462ef0ee02e2a9a3733a586fabe67d09dff176d3 — observations/replay.jsonl:1 (tool e1d2e63a-4a2e-4a81-9051-bc75c9060a58, acquired 1796727539332276)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "trace-missing",
+      "task_id": "26aa9411-53a9-48c2-99e8-9bef188f9d7b",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "insufficient_evidence",
+      "outcome": "insufficient_evidence",
+      "predicted_roots": [],
+      "cited": 1,
+      "traceable": 1,
+      "acquired": 5,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 0.91911,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 22299,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 4933,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 1793,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 450,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 5,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "4fe32964089b0080a673398c6310885153a6b780fff6a29e6162b417dfdab31b"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "insufficient_evidence",
+        "recommendations": [],
+        "scope": "Sequential dependent spans amplify latency.",
+        "supported_root_causes": []
+      },
+      "markdown": "# Investigation\n\nOutcome: insufficient_evidence\n\nScope: Sequential dependent spans amplify latency.\n\n## Evidence\n\n- 4fe32964089b0080a673398c6310885153a6b780fff6a29e6162b417dfdab31b — observations/traces.jsonl:1 (tool 69b3baf4-c04d-4d08-9558-4b462df7e318, acquired 1796727539985243)\n- b3381fe5bda2f5e1b0d72dfcb73cc569ba5ed7446582e51c8b1b053e6c12623e — observations/service.jsonl:1 (tool b846d0d1-0b5e-4e85-a7a3-23adfad2bd89, acquired 1796727540260674)\n- c601c212c421d1f05ccef6d7684993050e4de3a87c171a65a077f7a7cef2c0cd — logs/service.jsonl:1 (tool 82beb44a-a784-4450-9ece-e421a90df158, acquired 1796727539849381)\n- d13cd19893f2032be163a585cfa199d3d34b9543c84c7e345d1302db266659b2 — observations/deployments.jsonl:1 (tool ff5c4112-6f66-463b-82ed-8657ed1d0073, acquired 1796727540190497)\n- fd88df5c757aa875c71da3d3a28b407cdc3ab9dc7680aaf89eacabe734531b11 — observations/metrics.jsonl:1 (tool 388e1e56-a790-43eb-bafa-2285b0c8764e, acquired 1796727539921363)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "combined-full",
+      "task_id": "b81896dd-1a31-44e3-9e33-13b9ea536948",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "root_cause_supported",
+      "outcome": "root_cause_supported",
+      "predicted_roots": [
+        "pool_under_cache_miss_load"
+      ],
+      "cited": 1,
+      "traceable": 1,
+      "acquired": 6,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 1.109749,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 23788,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 5265,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 2223,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 557,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 6,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "118aff13120120f98fd914002df7318ea2231163a59c1db3d99eb83c3f22bec1"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "root_cause_supported",
+        "recommendations": [],
+        "scope": "Cache misses expose an undersized connection pool; both conditions matter.",
+        "supported_root_causes": [
+          {
+            "cause_id": "pool_under_cache_miss_load",
+            "confidence": "supported_by_source_replay",
+            "counter_refs": [],
+            "support_refs": [
+              "118aff13120120f98fd914002df7318ea2231163a59c1db3d99eb83c3f22bec1"
+            ],
+            "verification_refs": [
+              "118aff13120120f98fd914002df7318ea2231163a59c1db3d99eb83c3f22bec1"
+            ]
+          }
+        ]
+      },
+      "markdown": "# Investigation\n\nOutcome: root_cause_supported\n\nScope: Cache misses expose an undersized connection pool; both conditions matter.\n\n## Source-supported cause\n\npool_under_cache_miss_load\n\nConfidence: supported_by_source_replay\n\nEvidence: 118aff13120120f98fd914002df7318ea2231163a59c1db3d99eb83c3f22bec1, 118aff13120120f98fd914002df7318ea2231163a59c1db3d99eb83c3f22bec1\n\n## Evidence\n\n- 118aff13120120f98fd914002df7318ea2231163a59c1db3d99eb83c3f22bec1 — observations/replay.jsonl:1 (tool 5f93e729-e2f3-45a0-8082-35e25757a72c, acquired 1796727541351410)\n- 1439a8fd65a801b583f4485e4d169a20e9d59b64c893c9c6ae2948ea10d3a837 — observations/metrics.jsonl:1 (tool d8b9ac4a-5bf5-4ea8-9e66-8e62af630bec, acquired 1796727540907407)\n- 261e3efc3126c53083ea4690163475064ddb89da50a820ec53dbe5a9f1a010de — observations/traces.jsonl:1 (tool 500098db-cf61-4469-a3d8-3b4e0dc25f32, acquired 1796727540990094)\n- 51ab1e3f323f020294ba14d5d784778c1990c5093ba8b6e7e6257bf6acbf3d46 — observations/service.jsonl:1 (tool c9f2ba7e-0ea9-4132-b3c9-6259a852e54b, acquired 1796727541273001)\n- 5e3f49ffc958057d933c6b2128e9eb21a611a54d30345c643391241b7e7ee102 — logs/service.jsonl:1 (tool 67c9fbf6-37c2-41fe-8d5f-bc23b070df39, acquired 1796727540826111)\n- e7816854d18a2fbf311ec33dbadc379ed5239726e636f07df914504dce359057 — observations/deployments.jsonl:1 (tool 7eadadff-b277-47e6-bd55-25aafbcced3c, acquired 1796727541179138)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    },
+    {
+      "case": "combined-missing",
+      "task_id": "93ab5a2e-b027-4e27-ae9e-2120ed86ebf5",
+      "state": "completed",
+      "error": null,
+      "correct": true,
+      "expected": "insufficient_evidence",
+      "outcome": "insufficient_evidence",
+      "predicted_roots": [],
+      "cited": 1,
+      "traceable": 1,
+      "acquired": 5,
+      "evidence_sufficient": true,
+      "elapsed_seconds": 0.963138,
+      "accounting": {
+        "cost_nano_usd": {
+          "settled": 0,
+          "unknown_reserved": 0
+        },
+        "input_bytes": {
+          "settled": 22420,
+          "unknown_reserved": 0
+        },
+        "input_tokens": {
+          "settled": 4964,
+          "unknown_reserved": 0
+        },
+        "model_attempts": {
+          "settled": 4,
+          "unknown_reserved": 0
+        },
+        "output_bytes": {
+          "settled": 1824,
+          "unknown_reserved": 0
+        },
+        "output_tokens": {
+          "settled": 458,
+          "unknown_reserved": 0
+        }
+      },
+      "model_calls": 4,
+      "tool_calls": 5,
+      "report": {
+        "hypotheses": [
+          {
+            "counter_refs": [],
+            "missing": [
+              "Independent production confirmation"
+            ],
+            "support_refs": [
+              "1e00a39ba593c18693417877312bea35eeaabe4ae90208ffbb4cfcc4da6b5517"
+            ],
+            "text": "Symptoms require a controlled replay to establish causality"
+          }
+        ],
+        "limitations": [
+          "Local source observations do not certify production causality. No repair was executed."
+        ],
+        "missing_evidence": [
+          "Independent production confirmation"
+        ],
+        "observed_facts": [],
+        "outcome": "insufficient_evidence",
+        "recommendations": [],
+        "scope": "Cache misses expose an undersized connection pool; both conditions matter.",
+        "supported_root_causes": []
+      },
+      "markdown": "# Investigation\n\nOutcome: insufficient_evidence\n\nScope: Cache misses expose an undersized connection pool; both conditions matter.\n\n## Evidence\n\n- 1e00a39ba593c18693417877312bea35eeaabe4ae90208ffbb4cfcc4da6b5517 — logs/service.jsonl:1 (tool 75c88607-3126-41e2-b401-38dc20a4a8af, acquired 1796727541945473)\n- 5fa639abf477f67b9d165b80306cb22d44ef6dfc23d8a822211521301eb09f33 — observations/traces.jsonl:1 (tool 411f8677-5332-4274-9dda-edf30c5e7237, acquired 1796727542071929)\n- 7ef68fb1db1506d6d6dbb1bf1456612212aae9477612cb1266a69dfb58bc65d1 — observations/metrics.jsonl:1 (tool abf2a1eb-0148-47d1-bbf5-18380dc1dd68, acquired 1796727542011476)\n- 92de2a6f2a9e23054f51b54d1c3646672465dcdd8fa0efc983cffd66431b25b0 — observations/deployments.jsonl:1 (tool a04c8071-392c-4724-b535-ecd777d7e88b, acquired 1796727542265084)\n- f275dccfd5248aa0bf48bd4227928038a533ecc3cd60b580bf4b858f46fe1b9a — observations/service.jsonl:1 (tool 1fa89671-145f-4e1a-8785-39308f25a1bd, acquired 1796727542333526)\n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality. No repair was executed.\n"
+    }
+  ]
+}

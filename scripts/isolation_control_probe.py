@@ -46,7 +46,7 @@ def response(base, stop=False):
     return FakeStep(response=ModelResponse(canonical_json(body), Usage(100, 100, 0)))
 
 
-async def recover_task(task):
+def recover_task(task):
     clock = SystemClock()
     db = Database(layout.DATABASE, clock=clock)
     repo = RuntimeRepository(db)
@@ -54,6 +54,16 @@ async def recover_task(task):
     profile = ModelProfile(price=SyntheticPrice('isolation-host-price-v1', 1000000, 200000, 1000000))
     adapter = IsolatedFakeModel(())  # Recovery must not replay a script entry.
     engine = RuntimeEngine(repo, ModelGateway(repo.budget, adapter, profile, HostCounter(), clock))
+    engine.prepare()  # All thread startup precedes asyncio.run and admission.
+    try:
+        asyncio.run(recover_run(engine, task, project))
+    finally:
+        if engine.state == 'closed':
+            db.close()
+
+
+async def recover_run(engine, task, project):
+    db, repo = engine.repo.db, engine.repo
     try:
         await engine.start()
         result = await asyncio.wait_for(engine.run(task, project), 15)
@@ -64,10 +74,9 @@ async def recover_task(task):
         print(json.dumps(dict(scenario='recover', task=task, status=str(result.execution_status), no_replay=True)), flush=True)
     finally:
         await engine.shutdown()
-        db.close()
 
 
-async def main():
+def main():
     scenario = sys.argv[1]
     client = BrokerClient()
     checked = client.check()
@@ -80,7 +89,7 @@ async def main():
         return
     client.close()
     if scenario == 'recover':
-        await recover_task(sys.argv[2])
+        recover_task(sys.argv[2])
         return
     clock = SystemClock()
     db = Database(layout.DATABASE, clock=clock)
@@ -103,6 +112,25 @@ async def main():
     adapter = IsolatedFakeModel(steps)
     gateway = ModelGateway(repo.budget, adapter, profile, counter, clock)
     engine = RuntimeEngine(repo, gateway)
+    # A process watchdog may supervise this synchronous phase; it cannot
+    # interrupt a Python Thread.start handshake. No task is accepted yet.
+    engine.prepare()
+    try:
+        asyncio.run(run_prepared(engine, scenario, task, project, unique, checked))
+    finally:
+        if engine.state == 'closed':
+            db.close()
+
+
+async def run_prepared(engine, *args):
+    try:
+        return await exercise(engine, *args)
+    finally:
+        await engine.shutdown()
+
+
+async def exercise(engine, scenario, task, project, unique, checked):
+    db, repo = engine.repo.db, engine.repo
     await engine.start()
     operation = asyncio.create_task(engine.run(task, project))
     if scenario in ('cancel', 'crash', 'broker_crash'):
@@ -143,9 +171,7 @@ async def main():
         assert repo.tasks.check_invariants() == []
         print(json.dumps(dict(scenario=scenario, run=content_hash(dict(project=project, task=task)), evaluation=evaluation,
             probes=checked['probes'], control_uid=os.getuid())), flush=True)
-    await engine.shutdown()
-    db.close()
 
 
 if __name__ == '__main__':
-    asyncio.run(main())
+    main()

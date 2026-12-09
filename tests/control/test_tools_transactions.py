@@ -3,8 +3,9 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from agent_task_platform.domain.errors import CommitUnknown,Conflict
-from agent_task_platform.runtime.engine import RuntimeEngine
+from runtime_bootstrap import prepared_engine as RuntimeEngine
 from agent_task_platform.models.contracts import FakeTokenCounter
 from agent_task_platform.tools.contracts import ToolError
 from tool_support import ToolControl,step,PLAN
@@ -53,17 +54,21 @@ class ToolTransactionTests(unittest.IsolatedAsyncioTestCase):
                 attempt=current['attempt']
                 prepare=dict(command_id=c.engine.tools.command(attempt['invocation_id'],'prepare'),task_id=task,project_id='p',
                     action_id=current['action']['action_id'],expected_version=c.repo.tasks.get(task,'p').version-1,invocation_id=attempt['invocation_id'])
-                self.assertTrue(c.engine.tools.repo.prepare(**prepare).replayed)
+                self.assertTrue((await c.engine.io.call(c.engine.tools.repo.prepare, **prepare)).replayed)
         with TemporaryDirectory() as root:
             c=ToolControl(root,hook=hook)
             original=c.engine.tools.repo.commit
+            work=c.engine.io._work
             captured=[]
-            def capture(*args,**kwargs):
-                captured.append((args,kwargs));return original(*args,**kwargs)
-            c.engine.tools.repo.commit=capture
+            def capture(owner,fn,args,kwargs):
+                if fn==original:captured.append((args,kwargs))
+                return work(owner,fn,args,kwargs)
             try:
-                self.assertEqual((await c.run()).execution_status,'completed')
+                with patch.object(c.engine.io,'_work',side_effect=capture):
+                    self.assertEqual((await c.run()).execution_status,'completed')
                 cp=c.repo.snapshot(c.task,'p')['checkpoint']
+                # Replay persistence after the Runtime releases Database ownership.
+                await c.engine.shutdown()
                 for args,kwargs in captured[:]:
                     self.assertTrue(original(*args,**kwargs).replayed)
                     different=('duplicate-'+args[3],)+args[1:]

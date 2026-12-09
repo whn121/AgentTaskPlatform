@@ -1,51 +1,51 @@
 # AgentTaskPlatform
 
-任务型 Agent 执行平台（M1）：任务提交 → 模型决策 → 受限工具调用 → 带证据的结论 + 完整 trace。
+面向开发与运维工程师的本机只读故障调查平台：持久事件接纳 → 有预算的多步调查 → 来源校验工具 → 可追溯证据 → 假设/反证 → 结构化 JSON 与 Markdown 报告。
 
-## 现在的范围（M1）
+当前为**待独立审查和真实环境验收的产品候选版本**。不自动修改生产环境，不执行修复命令。真实模型、数据源、Linux 进程隔离和部署尚未验收；离线参考策略成绩不能代表真实 LLM 能力。
 
-- 执行器：自己写的状态循环（最多 8 步），模型每步输出 JSON 决策
-- 工具：`query_logs` / `read_config` / `search_code`，只读、路径白名单、超时
-- 存储：SQLite（tasks + steps，含每步 token 与耗时）
-- 接口：`POST /tasks`、`GET /tasks/{id}`、`GET /health`
+- 产品入口：`python -m agent_task_platform.product` / 安装后的 `atp`。
+- 接口：事件提交、任务历史/状态、模型/工具记录、证据链、报告、取消、健康状态。
+- 模型：配置化 OpenAI 兼容 Provider，密钥仅从指定环境变量读取。
+- 数据：已审阅不可变快照；日志、指标、调用链、部署、服务信息与受控重放记录。
+- Runtime：SQLite 检查点、幂等、容量、取消、deadline、有限重试、恢复和 UNKNOWN 保守门禁。
+- 离线评测：10 种可执行本地故障机制，各有完整/缺证据版本，明确模拟模型与 OS 边界。
 
-## 跑起来
+唯一最终交付报告见 **[FINAL_QUALITY.md](FINAL_QUALITY.md)**。
+
+完整安装、配置、使用、数据源、升级、回滚、备份恢复和验收限制见 **[产品交付说明](docs/PRODUCT_DELIVERY.md)**。
 
 ```bash
-# 1) 模型后端（本项目默认指向本机 AgentInferKV 的 OpenAI 兼容接口）
-cd ~/AgentInferKV2
-./build_real/agentinferkv_serving ~/models/qwen2.5-0.5b-instruct-q4_k_m.gguf 18081 \
-    --blocks=128 --ctx=2048 --max-new=512 &
-
-# 2) 平台
-cd ~/AgentTaskPlatform
-./run.sh
-
-# 3) 提交任务
-curl -s -X POST http://127.0.0.1:8000/tasks \
-  -H 'Content-Type: application/json' \
-  -d '{"prompt":"分析服务最近的请求失败原因，指出配置和代码里的问题，给出修复建议"}'
-
-# 4) 查结果（含 steps trace）
-curl -s http://127.0.0.1:8000/tasks/<task_id> | python3 -m json.tool
+# 使用已有开发环境做离线验证，不启动服务或真实工具子进程
+ timeout --signal=TERM --kill-after=5s 180s \
+   .venv/bin/python -B -m agent_task_platform.evaluation.run \
+   --output /tmp/atp-evaluation.json
 ```
 
-没有模型后端也能看结构，但任务会失败并记录原因。
+安装包内含配置模板、约束清单和操作指南，可在仓库外执行：
 
-## 目录
-
-```
-app/config.py    环境变量
-app/llm.py       OpenAI 兼容客户端
-app/tools.py     3 个只读工具 + 沙箱
-app/executor.py  状态机执行器
-app/store.py     SQLite
-data/sandbox/    工具能访问的示例数据（日志/配置/代码）
+```bash
+atp init-config --output /workspace/new-atp-config
+atp local-check --output /tmp/new-atp-local-check
 ```
 
-## 边界（M1，未做）
+`local-check` 使用真实本地 API/Provider/数据源 HTTP 与 SQLite；模型策略、观测数据和工具
+进程边界为显式模拟。不启动 Supervisor，不访问外部服务，不等同真实 Linux 隔离验收。
+输出包含调查、证据、Markdown、取消、历史、关闭重开与备份恢复记录。
 
-- 没有检索（BM25/向量），工具是精确匹配
-- 没有 Memory 复用、没有评测集
-- 单进程内存队列，重启丢任务
-- 模型输出解析失败会重试一次，仍失败则任务失败（不静默编答案）
+真实启动必须先完成独立源码审查及获授权的 Linux 验证：
+
+```bash
+atp validate-config --config /private/atp.json
+# 后续获准启动时：atp serve --config /private/atp.json --port 8000
+```
+
+配置模板：[产品](config/product.example.json)、[只读采集器](config/sources.example.json)。
+密钥只通过指定环境变量传递。默认单操作者、本机监听、只读调查，自动生产修复不在能力范围。
+
+`app/` 是早期非持久参考原型，已退出产品启动链。历史 PRD 与首案包含未交付的 RAG、
+Memory、留出评测和真实因果实验规划；本版不能据这些文档声称相应能力已经实现。
+
+本轮新增浏览器工作台：启动产品后访问 `http://127.0.0.1:8000/ui`。
+完整操作见 [UI_GUIDE.md](UI_GUIDE.md)，真实环境阻断及执行步骤见 [EXTERNAL_ACCEPTANCE.md](EXTERNAL_ACCEPTANCE.md)。
+UI 通过现有认证 API 完成提交、调查、证据、根因、报告、历史和取消；真实能力验收状态保持独立。

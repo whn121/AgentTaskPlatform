@@ -18,6 +18,7 @@ from agent_task_platform.tools.context import build_tool_input
 from agent_task_platform.tools.observations import read_observation, evidence_payload, evidence_id
 from agent_task_platform.tools.service import ToolService
 from agent_task_platform.tools.snapshots import SnapshotRepository
+from runtime_bootstrap import preloop
 
 
 PUBLIC = Path(__file__).resolve().parents[1] / 'fixtures/investigation/case_001/public'
@@ -30,9 +31,10 @@ ACT = canonical_json(dict(schema_version=1, type='act', body=dict(plan_version=1
 
 
 class InvestigationControl:
+    @preloop
     def __init__(self, root, *, mutate=None, enable=True, fault=None, bundle=None,
                  counter_inputs=None, public_root=PUBLIC, actions=None, plan=PLAN,
-                 counter_outputs=None,execution=False,budget=None,final_report_gate=False):
+                 counter_outputs=None,execution=False,budget=None,final_report_gate=False,isolation_policy=None):
         self.root = Path(root)
         self.clock = ManualClock()
         self.db = Database(self.root/'investigation.db', clock=self.clock, fault_hook=fault)
@@ -79,7 +81,8 @@ class InvestigationControl:
         self.fake=FakeModel(self.clock,tuple(FakeStep(response=ModelResponse(s,Usage(100,100,0))) for s in (self.plan,self.act,self.proposal)))
         try:
             self.repo.attach('attach',self.task,'p',expected_version=self.version,profile=self.profile,counter=self.counter,
-                             **({'investigation_case':self.bundle} if enable else {}),investigation_execution=execution,final_report_gate=final_report_gate)
+                             **({'investigation_case':self.bundle} if enable else {}),investigation_execution=execution,final_report_gate=final_report_gate,
+                             isolation_policy=isolation_policy)
         except BaseException:
             self.db.close()
             raise
@@ -103,19 +106,23 @@ class InvestigationControl:
             self.repo.store_result('result:'+str(index),att,'p',counter=self.counter,response=response)
         return att
 
+    @preloop
     def collected(self, *, last_call=True):
         for i in (0,1):
             att=self.call(i)
             self.repo.accept('accept:'+str(i),att,'p',expected_version=self.version)
+        service=ToolService(self.db)
+        io=RepositoryIO()
+        io.prepare()
+        service.runner.prepare_creator()
         async def collect():
-            service=ToolService(self.db)
-            io=RepositoryIO()
             async def boundary(*args):pass
             try:
                 for _ in self.actions:
                     await service.advance(self.task,'p',io=io,cancel=asyncio.Event(),boundary=boundary)
             finally:
-                io.close()
+                await service.runner.aclose()
+                await io.aclose()
         asyncio.run(collect())
         return self.call(2) if last_call else None
 

@@ -245,10 +245,17 @@ class InvestigationLoopTests(unittest.IsolatedAsyncioTestCase):
         c=await self.control(hook=hook);running=asyncio.create_task(c.run())
         try:
             await asyncio.wait_for(arrived.wait(),5)
-            attempt=c.scalar('SELECT attempt_id FROM runtime_results LIMIT 1');version=c.version;gate=Barrier(8)
-            def accept(n):
-                gate.wait();return InvestigationExecutionRepository(c.db).accept(f'direct:{n}',attempt,'p',expected_version=version,expected_revision=0)
-            with ThreadPoolExecutor(max_workers=8) as pool:results=list(pool.map(accept,range(8)))
+            attempt=c.scalar('SELECT attempt_id FROM runtime_results LIMIT 1');version=c.version;gate=Barrier(2)
+            work=c.engine.io._work
+            def at_gate(owner,fn,args,kwargs):
+                if fn==c.repo.accept:gate.wait()
+                return work(owner,fn,args,kwargs)
+            async def accept(n):
+                async with c.engine.io.scope(c.task,'p',issuer=c.engine._io_issuer):
+                    await c.engine.io.call(c.repo.snapshot,c.task,'p')
+                    return await c.engine.io.call(c.repo.accept,f'direct:{n}',attempt,'p',expected_version=version)
+            with patch.object(c.engine.io,'_work',side_effect=at_gate):
+                results=await asyncio.gather(*(accept(n) for n in range(8)))
             self.assertEqual(len({r.result['decision_id'] for r in results}),1)
             self.assertEqual(c.scalar('SELECT head_revision FROM investigation_tasks'),1)
             release.set();await asyncio.wait_for(running,15)
@@ -293,13 +300,18 @@ class InvestigationLoopTests(unittest.IsolatedAsyncioTestCase):
         try:
             await asyncio.wait_for(arrived.wait(),5)
             attempt=c.scalar('SELECT attempt_id FROM runtime_results LIMIT 1');version=c.version;gate=Barrier(2)
-            def accept():
-                gate.wait()
-                try:return InvestigationExecutionRepository(c.db).accept('race-accept',attempt,'p',expected_version=version).result
-                except (InvalidState,Conflict):return None
+            work=c.engine.io._work
+            def at_gate(owner,fn,args,kwargs):
+                if fn==c.repo.accept:gate.wait()
+                return work(owner,fn,args,kwargs)
             def cancel():gate.wait();return c.repo.tasks.request_cancel('race-cancel',c.task,'p')
-            with ThreadPoolExecutor(max_workers=2) as pool:
-                one=pool.submit(accept);two=pool.submit(cancel);accepted=one.result();two.result()
+            async with c.engine.io.scope(c.task,'p',issuer=c.engine._io_issuer):
+                await c.engine.io.call(c.repo.snapshot,c.task,'p')
+                with ThreadPoolExecutor(max_workers=1) as pool,patch.object(c.engine.io,'_work',side_effect=at_gate):
+                    two=pool.submit(cancel)
+                    try:accepted=(await c.engine.io.call(c.repo.accept,'race-accept',attempt,'p',expected_version=version)).result
+                    except (InvalidState,Conflict):accepted=None
+                    two.result()
             self.assertEqual(c.scalar('SELECT head_revision FROM investigation_tasks'),1 if accepted else 0)
             if accepted:
                 with c.db.read() as conn:
@@ -367,7 +379,7 @@ class InvestigationLoopTests(unittest.IsolatedAsyncioTestCase):
                     c.db.fault_hook=fault
                     try:
                         with self.assertRaises(CommitUnknown if phase=='after_commit_before_receipt' else RuntimeError):
-                            InvestigationExecutionRepository(c.db).accept('fault-accept',attempt,'p',expected_version=version)
+                            await c.engine.io.call(c.repo.accept,'fault-accept',attempt,'p',expected_version=version)
                     finally:c.db.fault_hook=None
                     receipt=c.db.reconcile('fault-accept')
                     self.assertEqual(receipt is None,phase=='before_commit')
@@ -398,9 +410,11 @@ class InvestigationLoopTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_execution_cannot_bypass_frozen_context_through_legacy_prepare_port(self):
         c=await self.control()
-        with self.assertRaisesRegex(InvalidInput,'INVESTIGATION_CONTEXT_REQUIRED'):
-            c.repo.prepare('unbound-input',c.task,'p',expected_version=c.version,invocation_id='unbound-input',
-                model_input=c.inputs[0],profile=c.profile,counter=c.counter)
+        await c.engine.start()
+        async with c.engine.io.scope(c.task,'p',issuer=c.engine._io_issuer):
+            with self.assertRaisesRegex(InvalidInput,'INVESTIGATION_CONTEXT_REQUIRED'):
+                await c.engine.io.call(c.repo.prepare,'unbound-input',c.task,'p',expected_version=c.version,invocation_id='unbound-input',
+                    model_input=c.inputs[0],profile=c.profile,counter=c.counter)
         self.assertEqual(c.scalar('SELECT COUNT(*) FROM attempts'),0)
         self.assertEqual(c.scalar('SELECT COUNT(*) FROM contexts'),0)
         await self.assert_pending(c)

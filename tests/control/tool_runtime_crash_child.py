@@ -6,7 +6,7 @@ import sys
 from tool_support import ToolControl
 from test_tools_processes import probe_launch
 
-async def main():
+def main():
     root,boundary=sys.argv[1:]
     seen=0
     async def hook(name,task):
@@ -33,9 +33,9 @@ async def main():
             await asyncio.Future()
     c=ToolControl(root,hook=hook)
     if boundary=='tool_after_start':
-        with probe_launch('hang',first_only=True):await c.run()
+        with probe_launch('hang',first_only=True):asyncio.run(c.run())
     else:
-        await c.run()
+        asyncio.run(c.run())
     raise RuntimeError('missing crash barrier')
 
-if __name__=='__main__':asyncio.run(main())
+if __name__=='__main__':main()

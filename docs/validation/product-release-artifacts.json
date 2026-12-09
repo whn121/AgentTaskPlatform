@@ -1,0 +1,393 @@
+{
+  "schema": "atp-product-release-artifacts-v1",
+  "head": "8a6c2f716059d115d49303f992e874376cb2b5c0",
+  "branch": "main",
+  "wheel": {
+    "path": "/tmp/atp-product-final-wheels/agent_task_platform-1.0.0-py3-none-any.whl",
+    "sha256": "506d55e6bad9accdac56f04d95655e32de637a3326e5c46923c003632ce16c1c",
+    "bytes": 398464
+  },
+  "installation": {
+    "success": true,
+    "python": "3.12.3",
+    "executable": "/tmp/atp-product-final-clean-venv/bin/python",
+    "module_path": "/tmp/atp-product-final-clean-venv/lib/python3.12/site-packages/agent_task_platform/__init__.py",
+    "sys_path": [
+      "/tmp",
+      "/usr/lib/python312.zip",
+      "/usr/lib/python3.12",
+      "/usr/lib/python3.12/lib-dynload",
+      "/tmp/atp-product-final-clean-venv/lib/python3.12/site-packages"
+    ],
+    "include_system_site_packages": false,
+    "source_cwd_dependency": false,
+    "package_files_verified": 103,
+    "python_modules_verified": 91,
+    "sql_migrations_verified": 8,
+    "resources_verified": 4,
+    "bundled_documents": [
+      "FINAL_QUALITY.md",
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "docs/PRD.md",
+      "docs/PRODUCT_DELIVERY.md",
+      "docs/RUNTIME_DESIGN.md",
+      "docs/first_case.md"
+    ],
+    "static_parse_compile_count": 162,
+    "static_compile_executes_modules": false,
+    "wheel_sha256": "506d55e6bad9accdac56f04d95655e32de637a3326e5c46923c003632ce16c1c",
+    "wheel_size": 398464
+  },
+  "dependency_provenance": {
+    "origin": "repacked installed local dependencies; not upstream wheel verification",
+    "artifacts": [
+      {
+        "name": "annotated-doc",
+        "version": "0.0.7",
+        "file": "annotated_doc-0.0.7-py3-none-any.whl",
+        "sha256": "d5c22b4f0165798d5293c7077252bfe8cbb205bbef1938479dfc60cb90d88941"
+      },
+      {
+        "name": "annotated-types",
+        "version": "0.8.0",
+        "file": "annotated_types-0.8.0-py3-none-any.whl",
+        "sha256": "98b10020d864d7cd3c15fdaae7cfa9fc418abef08554700ebd72ae7d775ef17a"
+      },
+      {
+        "name": "anyio",
+        "version": "4.16.0",
+        "file": "anyio-4.16.0-py3-none-any.whl",
+        "sha256": "7c7a8d1979c3f26acca77da0ee0dfca59d9071440a46ef4c2fc797b9a3c501bf"
+      },
+      {
+        "name": "certifi",
+        "version": "2026.11.20",
+        "file": "certifi-2026.11.20-py3-none-any.whl",
+        "sha256": "24909c6b78fb9518b3bb5d4a504e9e39630e5564e0e13ebde42592861f8e6a47"
+      },
+      {
+        "name": "click",
+        "version": "8.5.1",
+        "file": "click-8.5.1-py3-none-any.whl",
+        "sha256": "e38659d8333734dbafa62a1fcd7d8186f19438ec546574a4308a629b4224a3e4"
+      },
+      {
+        "name": "fastapi",
+        "version": "0.165.1",
+        "file": "fastapi-0.165.1-py3-none-any.whl",
+        "sha256": "47edbea0e2194a098453df89df4540e944f23ccdf2bbb999f2380a1d3a29c5e4"
+      },
+      {
+        "name": "h11",
+        "version": "0.16.0",
+        "file": "h11-0.16.0-py3-none-any.whl",
+        "sha256": "9521b352b3728cfcc2c32c33610392a630f326a7790f46d711fc060eaa45df72"
+      },
+      {
+        "name": "httpcore",
+        "version": "1.0.9",
+        "file": "httpcore-1.0.9-py3-none-any.whl",
+        "sha256": "485aecd107e7c7b2d60c1e44e9b1a1dc1ad8b68dd5b7d99fd7230a827745bded"
+      },
+      {
+        "name": "httpx",
+        "version": "0.29.0",
+        "file": "httpx-0.29.0-py3-none-any.whl",
+        "sha256": "b36a90012972d38ab1928c11aeb8e6cd2e582e104a51b66da00238e11b70066c"
+      },
+      {
+        "name": "idna",
+        "version": "3.21",
+        "file": "idna-3.21-py3-none-any.whl",
+        "sha256": "0507d7bf9a1c442a5b5a2de1e6cad0df298ddb14be230783be8e6c48ca02da1c"
+      },
+      {
+        "name": "opentelemetry-api",
+        "version": "1.45.3",
+        "file": "opentelemetry_api-1.45.3-py3-none-any.whl",
+        "sha256": "1eb56df7ea7495461e947fa763fecec6ca88cafe96cdf26fb5afbb21f57a374c"
+      },
+      {
+        "name": "pydantic",
+        "version": "2.14.4",
+        "file": "pydantic-2.14.4-py3-none-any.whl",
+        "sha256": "b34dbad5dfcfa3ee529fbe38e0b8ff5cea627ff2b9554d1a7e994364ece23564"
+      },
+      {
+        "name": "pydantic_core",
+        "version": "2.50.5",
+        "file": "pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.whl",
+        "sha256": "d5b6d5c4de8ff523af1fcef3927770b7657aaf3e94c80e00ee8d5dd9c583c112"
+      },
+      {
+        "name": "starlette",
+        "version": "1.10.0",
+        "file": "starlette-1.10.0-py3-none-any.whl",
+        "sha256": "0afe6c0722c3aac80c5b501145b2a205fcb0e63cd6451008038265bb4e11a7ec"
+      },
+      {
+        "name": "typing-inspection",
+        "version": "0.4.5",
+        "file": "typing_inspection-0.4.5-py3-none-any.whl",
+        "sha256": "254fec4719ed64fa522dc42310377a2412eaabe8a5ddfb1780b2a59f02d3b3d5"
+      },
+      {
+        "name": "typing_extensions",
+        "version": "4.16.0",
+        "file": "typing_extensions-4.16.0-py3-none-any.whl",
+        "sha256": "adacae4df269ef47f386a6fc3ecb96c7a1ba2d05777efbca1c3dd9a457da7128"
+      },
+      {
+        "name": "uvicorn",
+        "version": "0.55.0",
+        "file": "uvicorn-0.55.0-py3-none-any.whl",
+        "sha256": "cfd3b35cde32e355ce2596b46f489ff7ca2921d459504b6309e4245fd17e0146"
+      }
+    ]
+  },
+  "commands": [
+    {
+      "name": "initial_product_targeted",
+      "command": "timeout 150s /usr/bin/time -f 'ELAPSED=%e EXIT=%x' env PYTHONPATH=tests/product:tests/isolation:tests/control .venv/bin/python -B -m unittest test_product test_provider test_diagnostics test_review_fixes test_final_quality -v > /tmp/atp-product-final-targeted-initial.log 2>&1",
+      "log": "/tmp/atp-product-final-targeted-initial.log",
+      "log_sha256": "164984668b3c538e970b0f158fb9743ce7434895dff22031e0c853b241e7fcf8",
+      "exit_code": 0,
+      "elapsed_seconds": 28.96,
+      "test_count": 111,
+      "unittest_seconds": 28.729,
+      "passed": true,
+      "log_tail": "\n----------------------------------------------------------------------\nRan 111 tests in 28.729s\n\nOK\nELAPSED=28.96 EXIT=0"
+    },
+    {
+      "name": "final_targeted",
+      "command": "timeout 150s /usr/bin/time -f 'ELAPSED=%e EXIT=%x' env PYTHONPATH=tests/product:tests/isolation:tests/control .venv/bin/python -B -m unittest test_release test_product test_provider test_diagnostics test_review_fixes test_final_quality test_delivery_runtime -v > /tmp/atp-product-final-targeted-final.log 2>&1",
+      "log": "/tmp/atp-product-final-targeted-final.log",
+      "log_sha256": "4c4e8b87b2a157d59bd7318b69c5527ef0c72034ede5ae610a434dd707a0ebd7",
+      "exit_code": 0,
+      "elapsed_seconds": 43.14,
+      "test_count": 141,
+      "unittest_seconds": 41.696,
+      "passed": true,
+      "log_tail": "\n----------------------------------------------------------------------\nRan 141 tests in 41.696s\n\nOK\nELAPSED=43.14 EXIT=0"
+    },
+    {
+      "name": "full_related_regression",
+      "command": "timeout 480s /usr/bin/time -f 'ELAPSED=%e EXIT=%x' env PYTHONPATH=tests/product:tests/isolation:tests/control .venv/bin/python -B -m unittest test_release test_final_quality test_review_fixes test_product test_provider test_diagnostics test_delivery_runtime test_runtime_boundary test_runtime_permissions test_runtime_m_fixes test_runtime_fixes test_runtime test_session test_migrated_entries test_runtime_persistence test_models test_tools_contracts test_runtime_decisions test_investigation_contracts test_foundations.DomainAndClockTests test_foundations.TaskAndSlotTests test_foundations.BudgetTests test_foundations.TransactionFaultTests.test_bounded_writer_queue_retains_control_capacity test_foundations.TransactionFaultTests.test_expired_queued_command_does_not_run -v > /tmp/atp-product-final-regression.log 2>&1",
+      "log": "/tmp/atp-product-final-regression.log",
+      "log_sha256": "8dfb394d1075820279f1e1155727ca4ff3ae338e6733e2e6f82a6db68f22eb75",
+      "exit_code": 0,
+      "elapsed_seconds": 270.15,
+      "test_count": 730,
+      "unittest_seconds": 259.794,
+      "passed": true,
+      "log_tail": "\n----------------------------------------------------------------------\nRan 730 tests in 259.794s\n\nOK\nELAPSED=270.15 EXIT=0"
+    },
+    {
+      "name": "offline_cases",
+      "command": "timeout 180s /usr/bin/time -f 'ELAPSED=%e EXIT=%x' .venv/bin/python -B -m agent_task_platform.evaluation.run --output docs/validation/product-final-offline-evaluation.json > /tmp/atp-product-final-evaluation.log 2>&1",
+      "log": "/tmp/atp-product-final-evaluation.log",
+      "log_sha256": "fc4a70ddb57e15f73196ecb7ddacbefb5eb50d79a7b4613b646a6e195e633a70",
+      "exit_code": 0,
+      "elapsed_seconds": 51.21,
+      "log_tail": "{\"mode\": \"offline_reference_policy_and_simulated_process_boundary\", \"source_validation\": \"actual local simulations, imported snapshots and persisted Runtime evidence\", \"real_model_verified\": false, \"real_linux_verified\": false, \"production_verified\": false, \"metrics\": {\"citation_existence\": {\"numerator\": 38, \"denominator\": 38, \"value\": 1.0}, \"source_traceability\": {\"numerator\": 38, \"denominator\": 38, \"value\": 1.0}, \"scope_applicability\": {\"numerator\": 28, \"denominator\": 38, \"value\": 0.7368421052631579}, \"evidence_sufficiency\": {\"numerator\": 28, \"denominator\": 28, \"value\": 1.0}, \"false_root_rate\": {\"numerator\": 0, \"denominator\": 28, \"value\": 0.0}, \"unknown_correctness\": {\"numerator\": 17, \"denominator\": 17, \"value\": 1.0}, \"investigation_success\": {\"numerator\": 28, \"denominator\": 28, \"value\": 1.0}, \"recovery_success\": {\"numerator\": 10, \"denominator\": 10, \"value\": 1.0}}, \"samples\": 28, \"correct\": 28, \"investigation_success_rate\": 1.0, \"root_accuracy\": 1.0, \"unknown_accuracy\": 1.0, \"false_root_rate\": 0.0, \"missing_false_root_rate\": 0.0, \"citation_existence\": 1.0, \"scope_applicability\": 0.7368421052631579, \"traceability_definition\": \"source bytes, excerpt, source hash, view hash and evidence identity; not semantic correctness\", \"autonomous_model_reasoning_measured\": false, \"traceability\": 1.0, \"evidence_sufficiency\": 1.0, \"recovery_success_rate\": 1.0, \"recovery_mode\": \"actual database close/reopen after persisted response; graceful interruption, not process crash\", \"crash_recovery_verified\": false, \"human_baseline\": null, \"ordinary_llm_baseline\": null, \"token_unit\": \"synthetic_reference_character_units; not provider tokens\", \"monetary_cost\": null}\nELAPSED=51.21 EXIT=0"
+    },
+    {
+      "name": "source_first_attempt",
+      "command": "timeout 120s /usr/bin/time -f 'ELAPSED=%e EXIT=%x' .venv/bin/python -B -m agent_task_platform.product local-check --output /tmp/atp-product-http-check-initial > /tmp/atp-product-http-check-initial.log 2>&1",
+      "log": "/tmp/atp-product-http-check-initial.log",
+      "log_sha256": "20e6f2bdb77394ceadb3cf553988d48a140cc10e2e7d506510ac3673a3ce5381",
+      "exit_code": 1,
+      "elapsed_seconds": 2.16,
+      "failure_log": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/home/whn/AgentTaskPlatform/agent_task_platform/product/__main__.py\", line 115, in <module>\n    main()\n  File \"/home/whn/AgentTaskPlatform/agent_task_platform/product/__main__.py\", line 9, in main\n    _main()\n  File \"/home/whn/AgentTaskPlatform/agent_task_platform/product/__main__.py\", line 38, in _main\n    print(json.dumps(run(args.output)))\n                     ^^^^^^^^^^^^^^^^\n  File \"/home/whn/AgentTaskPlatform/agent_task_platform/evaluation/local_check.py\", line 256, in run\n    first = asyncio.run(cycle(host, provider_socket, api_socket, generated))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/asyncio/runners.py\", line 194, in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/asyncio/runners.py\", line 118, in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/asyncio/base_events.py\", line 687, in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n  File \"/home/whn/AgentTaskPlatform/agent_task_platform/evaluation/local_check.py\", line 189, in cycle\n    raise AssertionError('idempotency failed')\nAssertionError: idempotency failed\nCommand exited with non-zero status 1\nELAPSED=2.16 EXIT=1\n"
+    },
+    {
+      "name": "source_corrected",
+      "command": "timeout 120s /usr/bin/time -f 'ELAPSED=%e EXIT=%x' .venv/bin/python -B -m agent_task_platform.product local-check --output /tmp/atp-product-http-check-v2 > /tmp/atp-product-http-check-v2.log 2>&1",
+      "log": "/tmp/atp-product-http-check-v2.log",
+      "log_sha256": "aba81dc68206aa53a01c8c3eadf85bf53f8592e74a5a0faed314f4e10e45d7c6",
+      "exit_code": 0,
+      "elapsed_seconds": 3.15,
+      "log_tail": "{\"success\": true, \"artifact\": \"/tmp/atp-product-http-check-v2/acceptance.json\", \"model\": \"synthetic reference policy\", \"tools\": \"simulated OS boundary; real source validation and SQLite\", \"elapsed_seconds\": 2.856}\nELAPSED=3.15 EXIT=0"
+    },
+    {
+      "name": "final_build",
+      "command": "timeout 60s /usr/bin/time -f 'ELAPSED=%e EXIT=%x' env PYTHONPATH=/usr/lib/python3/dist-packages .venv/bin/python -B -m pip wheel --no-index --no-deps --no-build-isolation --wheel-dir /tmp/atp-product-final-wheels . > /tmp/atp-product-final-build-final.log 2>&1",
+      "log": "/tmp/atp-product-final-build-final.log",
+      "log_sha256": "ba87ed1c841ee4b1a63a16386eab51aa98ac85bcbbcd1f3d99357d222fd23006",
+      "exit_code": 0,
+      "elapsed_seconds": 0.86,
+      "log_tail": "  Building wheel for agent-task-platform (pyproject.toml): started\n  Building wheel for agent-task-platform (pyproject.toml): finished with status 'done'\n  Created wheel for agent-task-platform: filename=agent_task_platform-1.0.0-py3-none-any.whl size=398464 sha256=506d55e6bad9accdac56f04d95655e32de637a3326e5c46923c003632ce16c1c\n  Stored in directory: /tmp/pip-ephem-wheel-cache-f9vj6kci/wheels/24/8d/de/558a0853550c7210a33ae74181457cbddda8dd73c88c4847dc\nSuccessfully built agent-task-platform\nELAPSED=0.86 EXIT=0"
+    },
+    {
+      "name": "final_install",
+      "command": "timeout 60s /usr/bin/time -f 'ELAPSED=%e EXIT=%x' /tmp/atp-product-final-clean-venv/bin/python -B -m pip install --no-index --no-deps --force-reinstall /tmp/atp-product-final-wheels/agent_task_platform-1.0.0-py3-none-any.whl > /tmp/atp-product-final-install-final.log 2>&1",
+      "log": "/tmp/atp-product-final-install-final.log",
+      "log_sha256": "36914ab50bab7e3b4c108614a7f61c83ccaf5107092b7ffdbb7db3b6901210cc",
+      "exit_code": 0,
+      "elapsed_seconds": 0.53,
+      "log_tail": "  Attempting uninstall: agent-task-platform\n    Found existing installation: agent-task-platform 1.0.0\n    Uninstalling agent-task-platform-1.0.0:\n      Successfully uninstalled agent-task-platform-1.0.0\nSuccessfully installed agent-task-platform-1.0.0\nELAPSED=0.53 EXIT=0"
+    },
+    {
+      "name": "installed_http_e2e",
+      "command": "cd /tmp && timeout 120s /usr/bin/time -f 'ELAPSED=%e EXIT=%x' env -u PYTHONPATH PYTHONNOUSERSITE=1 /tmp/atp-product-final-clean-venv/bin/atp local-check --output /tmp/atp-installed-local-check-final > /tmp/atp-installed-local-check-final.log 2>&1",
+      "log": "/tmp/atp-installed-local-check-final.log",
+      "log_sha256": "3f4016589caa6b7e9d362abb7160589adb7e7b6af89f5c274d7ddbaf62467d8e",
+      "exit_code": 0,
+      "elapsed_seconds": 3.61,
+      "log_tail": "{\"success\": true, \"artifact\": \"/tmp/atp-installed-local-check-final/acceptance.json\", \"model\": \"synthetic reference policy\", \"tools\": \"simulated OS boundary; real source validation and SQLite\", \"elapsed_seconds\": 3.279}\nELAPSED=3.61 EXIT=0"
+    },
+    {
+      "name": "installed_hash_and_static_verification",
+      "command": "cd /tmp && timeout 30s /usr/bin/time -f 'ELAPSED=%e EXIT=%x' env -u PYTHONPATH PYTHONNOUSERSITE=1 /tmp/atp-product-final-clean-venv/bin/python -B /tmp/atp-verify-final-install.py > /tmp/atp-product-final-installed-verification.log 2>&1",
+      "log": "/tmp/atp-product-final-installed-verification.log",
+      "log_sha256": "c011e64f4f56a8b8bbf21f9e2376ae317985f25f619a21b797fd49c7cf6a4771",
+      "exit_code": 0,
+      "elapsed_seconds": 0.56,
+      "log_tail": "  \"static_parse_compile_count\": 162,\n  \"static_compile_executes_modules\": false,\n  \"wheel_sha256\": \"506d55e6bad9accdac56f04d95655e32de637a3326e5c46923c003632ce16c1c\",\n  \"wheel_size\": 398464\n}\nELAPSED=0.56 EXIT=0"
+    },
+    {
+      "name": "tracked_diff_check",
+      "command": "timeout 10s /usr/bin/time -f 'ELAPSED=%e EXIT=%x' git diff --check > /tmp/atp-product-final-diff-check.log 2>&1",
+      "log": "/tmp/atp-product-final-diff-check.log",
+      "log_sha256": "c4eec1bf4ef24d24dfed4495d91d793293e6d0ef3a751ff4f30f944483a2eeb0",
+      "exit_code": 0,
+      "elapsed_seconds": 0.01,
+      "log_tail": "ELAPSED=0.01 EXIT=0"
+    },
+    {
+      "name": "clean_dependency_install_v1",
+      "log": "/tmp/atp-product-final-install-v1.log",
+      "log_sha256": "57a9e9c24c26096b68cc94aed5b6b631410c55a586ec050bb04654ef75dadb0a",
+      "elapsed_seconds": 0.37,
+      "exit_code": 1,
+      "log_contents": "WARNING: The directory '/home/whn/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.\nLooking in links: /tmp/atp-product-final-wheelhouse\nProcessing /tmp/atp-product-final-wheels/agent_task_platform-1.0.0-py3-none-any.whl\nProcessing /tmp/atp-product-final-wheelhouse/fastapi-0.165.1-py3-none-any.whl (from agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/httpx-0.29.0-py3-none-any.whl (from agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/uvicorn-0.55.0-py3-none-any.whl (from agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/starlette-1.10.0-py3-none-any.whl (from fastapi<1,>=0.110->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/anyio-4.16.0-py3-none-any.whl (from fastapi<1,>=0.110->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/pydantic-2.14.4-py3-none-any.whl (from fastapi<1,>=0.110->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/typing_extensions-4.16.0-py3-none-any.whl (from fastapi<1,>=0.110->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/typing_inspection-0.4.5-py3-none-any.whl (from fastapi<1,>=0.110->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/annotated_doc-0.0.7-py3-none-any.whl (from fastapi<1,>=0.110->agent-task-platform==1.0.0)\nINFO: pip is looking at multiple versions of fastapi to determine which version is compatible with other requirements. This could take a while.\nERROR: Could not find a version that satisfies the requirement opentelemetry-api>=1.44.0 (from fastapi) (from versions: none)\nERROR: No matching distribution found for opentelemetry-api>=1.44.0\nCommand exited with non-zero status 1\nELAPSED=0.37 EXIT=1\n",
+      "command_reference": "local pip install --no-index --find-links /tmp/atp-product-final-wheelhouse application wheel; dependency wheel provenance recorded below"
+    },
+    {
+      "name": "clean_dependency_install_v2",
+      "log": "/tmp/atp-product-final-install-v2.log",
+      "log_sha256": "1abf11d220ab20460110f688c660fcadbaa01623cfb8ee704d9b32d9e5554aaa",
+      "elapsed_seconds": 1.57,
+      "exit_code": 0,
+      "log_contents": "WARNING: The directory '/home/whn/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.\nLooking in links: /tmp/atp-product-final-wheelhouse\nProcessing /tmp/atp-product-final-wheels/agent_task_platform-1.0.0-py3-none-any.whl\nProcessing /tmp/atp-product-final-wheelhouse/fastapi-0.165.1-py3-none-any.whl (from agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/httpx-0.29.0-py3-none-any.whl (from agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/uvicorn-0.55.0-py3-none-any.whl (from agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/starlette-1.10.0-py3-none-any.whl (from fastapi<1,>=0.110->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/anyio-4.16.0-py3-none-any.whl (from fastapi<1,>=0.110->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/pydantic-2.14.4-py3-none-any.whl (from fastapi<1,>=0.110->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/typing_extensions-4.16.0-py3-none-any.whl (from fastapi<1,>=0.110->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/typing_inspection-0.4.5-py3-none-any.whl (from fastapi<1,>=0.110->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/annotated_doc-0.0.7-py3-none-any.whl (from fastapi<1,>=0.110->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/opentelemetry_api-1.45.3-py3-none-any.whl (from fastapi<1,>=0.110->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/certifi-2026.11.20-py3-none-any.whl (from httpx<1,>=0.27->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/httpcore-1.0.9-py3-none-any.whl (from httpx<1,>=0.27->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/idna-3.21-py3-none-any.whl (from httpx<1,>=0.27->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/h11-0.16.0-py3-none-any.whl (from httpcore==1.*->httpx<1,>=0.27->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/click-8.5.1-py3-none-any.whl (from uvicorn<1,>=0.27->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/annotated_types-0.8.0-py3-none-any.whl (from pydantic>=2.9.0->fastapi<1,>=0.110->agent-task-platform==1.0.0)\nProcessing /tmp/atp-product-final-wheelhouse/pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.whl (from pydantic>=2.9.0->fastapi<1,>=0.110->agent-task-platform==1.0.0)\nInstalling collected packages: typing-extensions, idna, h11, click, certifi, annotated-types, annotated-doc, uvicorn, typing-inspection, pydantic-core, opentelemetry-api, httpcore, anyio, starlette, pydantic, httpx, fastapi, agent-task-platform\nSuccessfully installed agent-task-platform-1.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 click-8.5.1 fastapi-0.165.1 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.21 opentelemetry-api-1.45.3 pydantic-2.14.4 pydantic-core-2.50.5 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.55.0\nELAPSED=1.57 EXIT=0\n",
+      "command_reference": "local pip install --no-index --find-links /tmp/atp-product-final-wheelhouse application wheel; dependency wheel provenance recorded below"
+    },
+    {
+      "name": "final_installed_dependency_check",
+      "command": "cd /tmp && timeout 10s /usr/bin/time -f 'ELAPSED=%e EXIT=%x' env -u PYTHONPATH PYTHONNOUSERSITE=1 /tmp/atp-product-final-clean-venv/bin/python -B -m pip check > /tmp/atp-product-final-pip-check-final.log 2>&1",
+      "log": "/tmp/atp-product-final-pip-check-final.log",
+      "exit_code": 0,
+      "elapsed_seconds": 0.28,
+      "log_contents": "WARNING: The directory '/home/whn/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.\nNo broken requirements found.\nELAPSED=0.28 EXIT=0\n",
+      "log_sha256": "43d498ca25ea42cbbd7ebf7b1b0af07fa780ddbc31018ce67076b8a9a436f2e1"
+    }
+  ],
+  "overlapping_tests_not_added": true,
+  "final_targeted_count": 141,
+  "final_related_regression_count": 730,
+  "local_http_acceptance": {
+    "path": "docs/validation/product-local-http-acceptance.json",
+    "sha256": "6b0053739eec9ab02640ba1705d0f98b382fd854feb4be1e84eb9da51f879ed6",
+    "command_seconds": 3.61,
+    "scenario_seconds": 3.279,
+    "note": "Final repack after HTTP run changed only FINAL_QUALITY.md section link; all 103 executable/runtime files byte-verified against installed final wheel. No application source changed after regression or HTTP run."
+  },
+  "worktree": {
+    "baseline_manifest": "/tmp/atp-product-final-baseline/manifest.json",
+    "baseline_manifest_sha256": "b71a951efd0eede4bdd9a7bf80a708d043b9f361330aa8e0b4e899900b46a357",
+    "modified_from_turn_baseline": [
+      "README.md",
+      "agent_task_platform/diagnostics/collect.py",
+      "agent_task_platform/models/http.py",
+      "agent_task_platform/models/openai.py",
+      "agent_task_platform/product/__main__.py",
+      "agent_task_platform/product/api.py",
+      "agent_task_platform/product/config.py",
+      "agent_task_platform/product/host.py",
+      "config/product.example.json",
+      "config/python312-linux.constraints.txt",
+      "docs/FINAL_QUALITY.md",
+      "docs/PRD.md",
+      "docs/PRODUCT_DELIVERY.md",
+      "docs/first_case.md",
+      "pyproject.toml"
+    ],
+    "new_this_turn": [
+      "FINAL_QUALITY.md",
+      "agent_task_platform/diagnostics/config.py",
+      "agent_task_platform/evaluation/local_check.py",
+      "agent_task_platform/product/bootstrap.py",
+      "agent_task_platform/product/resources/QUICKSTART.md",
+      "agent_task_platform/product/resources/product.example.json",
+      "agent_task_platform/product/resources/python312-linux.constraints.txt",
+      "agent_task_platform/product/resources/sources.example.json",
+      "agent_task_platform/product/server.py",
+      "docs/validation/product-final-offline-evaluation.json",
+      "docs/validation/product-local-http-acceptance.json",
+      "docs/validation/product-release-artifacts.json",
+      "tests/product/test_release.py"
+    ],
+    "missing_baseline_files": [],
+    "prior_uncommitted_work_preserved": true,
+    "commit": false,
+    "push": false,
+    "unresolved_conflicts": false,
+    "ignored_build_outputs_retained": [
+      "build/",
+      "agent_task_platform.egg-info/"
+    ]
+  },
+  "verification_levels": {
+    "source_review": "completed self-review; external independent review pending",
+    "automated_related_regression": "730 passed",
+    "local_http_sqlite_files_threads": "passed",
+    "model_outputs": "synthetic ReferencePolicy; not autonomous real model evaluation",
+    "diagnostic_data": "synthetic local HTTP peers",
+    "tool_process_os_boundary": "simulated",
+    "real_external_model": "not run",
+    "real_external_data_source": "not run",
+    "real_linux_isolation": "not run",
+    "real_deployment": "not run",
+    "power_loss_durability": "not run"
+  },
+  "turn_file_hashes": {
+    "FINAL_QUALITY.md": "c2bdd7ceb8bebb799261e6c35207d3060b4620f791d73e086c20c17edffd47d2",
+    "README.md": "ebe4dbbf4879f79c39d59d7663c982e08194fb065b7ddba90334be48702051c9",
+    "agent_task_platform/diagnostics/collect.py": "4b088d3634c53f48c380253975fbecceed5e7f34ffd4690c7319aad29fe55c16",
+    "agent_task_platform/diagnostics/config.py": "d924054b6595dc86fafac690328a228eec419345a811f6d919d7dcd43e0f0293",
+    "agent_task_platform/evaluation/local_check.py": "a408ce1b75f9eb04c801515921800fd031204ec0f4599bb5311c8acb0b3111dc",
+    "agent_task_platform/models/http.py": "b031921ea46ab2015bdbc759a4a11b6245f836044ff2aa039ace61aee354b9b4",
+    "agent_task_platform/models/openai.py": "414b2b013c20ff958e4662d0fc1b66646be292c05350958ce365825e801ae136",
+    "agent_task_platform/product/__main__.py": "bfe37600beea8f6ed2917167022222d3a57feaca52f87593f61e12089e696d87",
+    "agent_task_platform/product/api.py": "77cebf0951a56909357c34ca61680ee5f49a45ebb55fc5a2b279724c7138ea5e",
+    "agent_task_platform/product/bootstrap.py": "f15f2fc8bc2ddae8de2ec7468d5c16ce0d1b12891177e7aef9369d0f4dba9f7b",
+    "agent_task_platform/product/config.py": "c160c79723891ed0c16c0e00cff6ba231753ebb27068b6ac23b3cf72cb46bed3",
+    "agent_task_platform/product/host.py": "1532587e33df550f41a4f0d4f80e1cd3d80aa3ced799abb373c5e15faa5497c6",
+    "agent_task_platform/product/resources/QUICKSTART.md": "8d79ff10b4fea2fec07c3c6ad75c6dfd45412edfe4adbc31f4b2e809745a5b17",
+    "agent_task_platform/product/resources/product.example.json": "eab84e3cf5050ae0d566a63afa36ba6115447734581f228e2889d97a04e0f2fd",
+    "agent_task_platform/product/resources/python312-linux.constraints.txt": "19af37894c07a68280c476f6a3bdfee04a75361bb5bfe431a3515b68697f9c5e",
+    "agent_task_platform/product/resources/sources.example.json": "870e243ac4fd9334c831e8daf82709a18b85fa4ffa47fbd937a4ea3c1a010980",
+    "agent_task_platform/product/server.py": "dcc0e394bf228f32005aa19d79a9475c29dd788acb4ed420add522a970f2a9a0",
+    "config/product.example.json": "eab84e3cf5050ae0d566a63afa36ba6115447734581f228e2889d97a04e0f2fd",
+    "config/python312-linux.constraints.txt": "19af37894c07a68280c476f6a3bdfee04a75361bb5bfe431a3515b68697f9c5e",
+    "docs/FINAL_QUALITY.md": "de9e396cd85cbbf0b3b1852c4379e68bc4bbc52ce2db4f66323140d2ce28c4e2",
+    "docs/PRD.md": "e2eacea3f68cfa7eaa547b3493da97663f71ae38fa7fc3cc701f7c5362ceffd2",
+    "docs/PRODUCT_DELIVERY.md": "9b858b59c04d7ae2db8a5075c7201962913ba3688d0c40c3c1c46f5ed05f6e59",
+    "docs/first_case.md": "4aa9a3e2a7e20bf26603e81229819b632cc1a1fa3e2ecd7562cde2a0850ca6a5",
+    "docs/validation/product-final-offline-evaluation.json": "b584ca743646ec92c8a44cf160e2021aea4b7b012ba51d04278f66c348599051",
+    "docs/validation/product-local-http-acceptance.json": "6b0053739eec9ab02640ba1705d0f98b382fd854feb4be1e84eb9da51f879ed6",
+    "pyproject.toml": "2c05f5c74340bf771b9ddc7d6600e8c03c6532b867b331da26503a17a1d5ddb4",
+    "tests/product/test_release.py": "9e704e04aaeff6d0993c39301f0bd4ab6d409224699408dd128f67df1ad8e0a8"
+  },
+  "new_file_whitespace_check": {
+    "files": 13,
+    "issues": []
+  },
+  "installed_cli_version": {
+    "command": "timeout 10s env -u PYTHONPATH PYTHONNOUSERSITE=1 /tmp/atp-product-final-clean-venv/bin/atp --version",
+    "cwd": "/tmp",
+    "exit_code": 0,
+    "stdout": "AgentTaskPlatform 1.0.0"
+  }
+}

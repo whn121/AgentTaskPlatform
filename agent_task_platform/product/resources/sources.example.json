@@ -1,0 +1,12 @@
+{
+  "service": "example-service",
+  "start_us": 1800000000000000,
+  "end_us": 1800000060000000,
+  "sources": [
+    {"name": "loki", "kind": "logs", "base_url": "https://logs.example.invalid", "query": "{service=\"example-service\"}", "token_env": "ATP_LOGS_TOKEN"},
+    {"name": "prometheus", "kind": "metrics", "base_url": "https://metrics.example.invalid", "query": "rate(http_requests_total{service=\"example-service\",status=~\"5..\"}[1m])", "token_env": "ATP_METRICS_TOKEN"},
+    {"name": "tempo", "kind": "traces", "base_url": "https://traces.example.invalid", "query": "service.name=example-service", "token_env": "ATP_TRACES_TOKEN"},
+    {"name": "deployments", "kind": "deployments", "base_url": "https://changes.example.invalid", "token_env": "ATP_CHANGES_TOKEN"},
+    {"name": "inventory", "kind": "service", "base_url": "https://inventory.example.invalid", "token_env": "ATP_INVENTORY_TOKEN"}
+  ]
+}

@@ -10,7 +10,7 @@ from agent_task_platform.domain.types import TaskInput,canonical_json
 from agent_task_platform.persistence.database import Database
 from agent_task_platform.tools.snapshots import SnapshotRepository
 from agent_task_platform.tools.contracts import ToolError
-from agent_task_platform.runtime.engine import RuntimeEngine
+from runtime_bootstrap import prepared_engine as RuntimeEngine
 from agent_task_platform.runtime.decisions import validate_decision,DecisionError
 from tool_support import ToolControl,step,PLAN
 from test_tools_processes import drive
@@ -22,6 +22,7 @@ class ToolIntegrityTests(unittest.IsolatedAsyncioTestCase):
             c=ToolControl(root)
             try:
                 await c.run()
+                await c.engine.shutdown()  # Independent persistence integrity phase.
                 for table in ('evidence','task_evidence','context_evidence','tool_budget_ledger'):
                     def change(conn):conn.execute('UPDATE '+table+' SET '+ ('content=\'changed\'' if table=='evidence' else 'task_id=\'missing\''));return {}
                     with self.subTest(table=table),self.assertRaises(Conflict):c.db.command('tamper-'+table,'test_immutable',{},change)
@@ -39,6 +40,7 @@ class ToolIntegrityTests(unittest.IsolatedAsyncioTestCase):
             c=ToolControl(root)
             try:
                 await c.run()
+                await c.engine.shutdown()  # Independent snapshot repository phase.
                 snap=SnapshotRepository(c.db).import_snapshot('duplicate-import','p',Path(root)/'source',Path(root)/'store',
                     {'code/gateway.cpp':'code','config/service.yaml':'config','logs/app.jsonl':'log'},reviewed=True)
                 self.assertEqual(snap.result['snapshot_id'],c.snapshot)

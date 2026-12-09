@@ -1,0 +1,242 @@
+{
+  "status": "PASS",
+  "checks": [
+    "invalid_token_rejected",
+    "login_empty_history_and_health",
+    "submit_execute_terminal",
+    "actual_acquired_evidence_identity_and_sources",
+    "root_support_counter_verification_display",
+    "report_export",
+    "history_and_refresh_restore_selected_task",
+    "unknown_display",
+    "real_cancel_endpoint_pending_request",
+    "unverified_health_and_no_persisted_secret",
+    "permission_error_presentation_browser_injection",
+    "responsive_390px_no_horizontal_overflow"
+  ],
+  "browser": "159.0.8154.6",
+  "console_errors": [],
+  "observed_requests": [
+    {
+      "method": "GET",
+      "path": "ui"
+    },
+    {
+      "method": "GET",
+      "path": "ui/style.css"
+    },
+    {
+      "method": "GET",
+      "path": "ui/app.js"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "tasks?project_id=browser&limit=100"
+    },
+    {
+      "method": "POST",
+      "path": "events"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "tasks?project_id=browser&limit=100"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "tasks?project_id=browser&limit=100"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "ui"
+    },
+    {
+      "method": "GET",
+      "path": "ui/style.css"
+    },
+    {
+      "method": "GET",
+      "path": "ui/app.js"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "tasks?project_id=browser&limit=100"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/41418db5-62e6-40d2-b2e6-8b661bb8a617/report?project_id=browser"
+    },
+    {
+      "method": "POST",
+      "path": "events"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/63208419-2bc7-4d17-9061-99a1a5421dca?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/63208419-2bc7-4d17-9061-99a1a5421dca/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/63208419-2bc7-4d17-9061-99a1a5421dca?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/63208419-2bc7-4d17-9061-99a1a5421dca/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "tasks?project_id=browser&limit=100"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/63208419-2bc7-4d17-9061-99a1a5421dca?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/63208419-2bc7-4d17-9061-99a1a5421dca/report?project_id=browser"
+    },
+    {
+      "method": "POST",
+      "path": "events"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5/report?project_id=browser"
+    },
+    {
+      "method": "POST",
+      "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5/cancel?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "tasks?project_id=browser&limit=100"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5/report?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "system"
+    },
+    {
+      "method": "GET",
+      "path": "tasks?project_id=browser&limit=100"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5?project_id=browser"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/bbdaa04c-6fef-4af0-ab11-7ec0921ff8e5/report?project_id=browser"
+    }
+  ],
+  "real_model": false,
+  "real_sources": false,
+  "real_kernel_isolation": false,
+  "boundary": "real browser + HTTP + SQLite; synthetic model/sources and simulated OS process boundary",
+  "elapsed_seconds": 14.402
+}

@@ -15,7 +15,7 @@ from agent_task_platform.models.contracts import ModelFailure, ErrorCode, Result
 from agent_task_platform.models.gateway import ModelGateway
 from agent_task_platform.persistence.database import Database
 from agent_task_platform.runtime.checkpoints import CheckpointError
-from agent_task_platform.runtime.engine import RuntimeEngine
+from runtime_bootstrap import prepared_engine as RuntimeEngine
 from agent_task_platform.runtime.repository import RuntimeRepository
 from agent_task_platform.runtime.tool_checkpoints import decode_checkpoint, ToolCheckpoint
 from investigation_support import InvestigationControl, PUBLIC

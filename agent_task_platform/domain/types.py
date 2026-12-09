@@ -8,6 +8,24 @@ from .errors import InvalidInput
 
 
 MAX_INTEGER = 2**63 - 1
+MAX_RUNTIME_SCOPE_BYTES = 512
+MAX_REQUEST_INPUT_TOKENS = 6144
+
+
+def runtime_scope(value):
+    """One event/report identity, measured in UTF-8 bytes before persistence."""
+    if not isinstance(value, str) or not value.strip():
+        raise InvalidInput('incident must be nonempty')
+    if '\x00' in value:
+        raise InvalidInput('invalid incident encoding')
+    try:
+        size = len(value.encode('utf-8'))
+    except UnicodeError:
+        raise InvalidInput('invalid incident encoding') from None
+    if size > MAX_RUNTIME_SCOPE_BYTES:
+        raise InvalidInput('INCIDENT_SCOPE_TOO_LARGE')
+    return value.strip()
+
 
 
 def integer(value: int, name: str, *, minimum: int = 0) -> int:
@@ -112,6 +130,8 @@ class TaskInput:
     time_window: tuple[int, int] | None = None
     budget: BudgetLimits = field(default_factory=BudgetLimits)
     snapshot_refs: tuple[str, ...] = ()
+    incident_scope: dict | None = None
+    _incident_scope_encoded: str | None = field(default=None, init=False, repr=False)
 
     def __post_init__(self) -> None:
         for key in ("project_id", "idempotency_key", "profile_version", "prompt_version"):
@@ -131,6 +151,14 @@ class TaskInput:
             integer(a, "time_window.start"); integer(b, "time_window.end")
             if a > b:
                 raise InvalidInput("time_window is reversed")
+        if self.incident_scope is not None:
+            from ..diagnostics.scope import validate_incident
+            validate_incident(self.incident_scope)
+            if (self.incident_scope['project_id'] != self.project_id or
+                    list(self.snapshot_refs) != [self.incident_scope['snapshot_id']] or
+                    list(self.time_window or ()) != list(self.incident_scope['time_window'] or ())):
+                raise InvalidInput('incident input mismatch')
+            object.__setattr__(self, '_incident_scope_encoded', canonical_json(self.incident_scope))
         canonical_json(self.payload())
 
     def payload(self) -> dict:
@@ -139,10 +167,13 @@ class TaskInput:
             # Preserve the canonical identity of the already-delivered
             # model-only task contract; new limits belong to enabled tools.
             budget.pop('tool_attempts')
-        return {"project_id": self.project_id, "prompt": self.prompt.strip(),
+        payload = {"project_id": self.project_id, "prompt": self.prompt.strip(),
                 "profile_version": self.profile_version, "prompt_version": self.prompt_version,
                 "time_window": self.time_window, "budget": budget,
                 "snapshot_refs": list(self.snapshot_refs), "knowledge": "disabled", "memory": "disabled"}
+        if self._incident_scope_encoded is not None:
+            payload['incident_scope'] = json.loads(self._incident_scope_encoded)
+        return payload
 
 
 @dataclass(frozen=True)
@@ -157,7 +188,7 @@ class Reservation:
     def __post_init__(self) -> None:
         for key in ("input_tokens", "input_bytes", "max_output_tokens", "max_output_bytes"):
             integer(getattr(self, key), key)
-        if self.input_tokens > 6144 or self.max_output_tokens > 1024 or self.max_output_bytes > 8192:
+        if self.input_tokens > MAX_REQUEST_INPUT_TOKENS or self.max_output_tokens > 1024 or self.max_output_bytes > 8192:
             raise InvalidInput("single request limit exceeded")
         if self.cost_upper_nano_usd is not None:
             integer(self.cost_upper_nano_usd, "cost_upper_nano_usd")

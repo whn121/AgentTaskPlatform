@@ -3,7 +3,8 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from agent_task_platform.domain.errors import CommitUnknown
-from agent_task_platform.runtime.engine import Lifecycle, RuntimeEngine
+from agent_task_platform.runtime.engine import Lifecycle
+from runtime_bootstrap import prepared_engine as RuntimeEngine
 from loop_support import LoopControl
 
 

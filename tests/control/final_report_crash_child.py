@@ -38,7 +38,7 @@ class CapturedFake(FakeModel):
         return await super().complete(request,cancel)
 
 
-async def main():
+def main():
     with Database(root/'investigation.db',clock=clock) as db:
         runtime=RuntimeRepository(db)
         with db.read() as conn:
@@ -62,8 +62,15 @@ async def main():
         async def hook(name,current):
             if name==phase:barrier(phase)
         engine._boundary_hook=hook
-        try:
-            await engine.start();result=await engine.run(task,'p')
-            print(json.dumps(dict(status=result.execution_status,outcome=result.investigation_outcome,received=len(fake.receipts))),flush=True)
-        finally:await engine.shutdown()
-asyncio.run(main())
+        engine.prepare()
+        asyncio.run(execute(engine, task, fake))
+
+
+async def execute(engine, task, fake):
+    try:
+        await engine.start();result=await engine.run(task,'p')
+        print(json.dumps(dict(status=result.execution_status,outcome=result.investigation_outcome,received=len(fake.receipts))),flush=True)
+    finally:await engine.shutdown()
+
+
+main()

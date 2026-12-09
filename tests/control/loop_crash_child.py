@@ -8,7 +8,7 @@ import sys
 from loop_support import LoopControl
 
 
-async def main():
+def main():
     root, target = sys.argv[1:]
     async def hook(name, task):
         if name == target:
@@ -38,9 +38,9 @@ async def main():
                         sys.stdin.readline()
                         raise RuntimeError('parent must kill at barrier')
         c.db.fault_hook = fault
-    await c.run()
+    asyncio.run(c.run())
     raise RuntimeError('expected kill barrier did not occur')
 
 
 if __name__ == '__main__':
-    asyncio.run(main())
+    main()

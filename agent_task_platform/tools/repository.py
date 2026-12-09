@@ -1,5 +1,6 @@
 """Transactional tool invocation, durable attempt count and evidence acquisition."""
 import json
+from threading import Lock
 from uuid import uuid4
 
 from ..domain.errors import Conflict, BudgetExceeded, InvalidState, NotFound
@@ -19,6 +20,7 @@ class ToolRepository:
     def __init__(self, db):
         self.db = db
         self._permits = set()
+        self._permit_lock = Lock()
 
     def current(self, task_id, project_id):
         with self.db.read() as conn:
@@ -95,14 +97,22 @@ class ToolRepository:
         receipt = self.db.command(command_id, 'dispatch_tool', dict(task=task_id, project=project_id,
             attempt=attempt_id, process=process), operation)
         if not receipt.replayed:
-            self._permits.add(attempt_id)
+            def grant():
+                with self._permit_lock:
+                    self._permits.add(attempt_id)
+            self.db.local_effect(grant)
         return receipt
 
     def consume(self, attempt_id):
-        if attempt_id not in self._permits:
+        def consume():
+            with self._permit_lock:
+                if attempt_id not in self._permits:
+                    return False
+                self._permits.remove(attempt_id)
+                return True
+        if not self.db.healthy:
             return False
-        self._permits.remove(attempt_id)
-        return self.db.healthy
+        return self.db.local_effect(consume)
 
     def commit(self, command_id, task_id, project_id, attempt_id, result, *, cleanup_proof):
         """Only trusted ToolService may supply a source-validated result/proof.

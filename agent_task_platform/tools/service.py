@@ -57,6 +57,8 @@ class ToolService:
         self.db = db
         self.repo = ToolRepository(db)
         self.runner = ToolRunner(db.clock, db.path.parent / '.tool-lifecycle')
+        from ..persistence.repositories import TaskRepository
+        self.tasks = TaskRepository(db)
 
     @staticmethod
     def command(attempt_or_action, phase):
@@ -102,12 +104,17 @@ class ToolService:
         async def ready(process):
             await io.call(self.repo.dispatch, self.command(attempt['attempt_id'], 'dispatch'), task, project,
                           attempt['attempt_id'], process)
-            if not self.repo.consume(attempt['attempt_id']):
+            if not await io.call(self.repo.consume, attempt['attempt_id']):
                 raise ToolError(ToolCode.CLEANUP_UNCONFIRMED)
         started = time.monotonic()
         try:
+            ready_callback = io.owned_callback(ready)
+            # The Runner exchange task is explicitly delegated only around the
+            # trusted callbacks; ContextVar inheritance is not a capability.
+            io.business_guard()()  # No await before Runner claims creation.
             result, process = await self.runner.run(attempt, request, current['snapshot']['root_ref'], cancel=cancel,
-                                                     on_ready=ready, boundary=boundary)
+                on_ready=ready_callback, boundary=boundary,
+                dispatch_gate=io.dispatch_callback(attempt['attempt_id']))
             await boundary('tool_after_return', task)
             # The entire attempt includes source verification and preparation;
             # passing process exit alone does not authorize a late observation.
@@ -116,8 +123,7 @@ class ToolService:
                 (attempt['origin_epoch'] == self.db.epoch and now.monotonic_us >= attempt['end_monotonic'])):
                 result = failure(ToolCode.TIMEOUT)
             if cancel.is_set():
-                from ..persistence.repositories import TaskRepository
-                control = await io.call(TaskRepository(self.db).get, task, project, control=True)
+                control = await io.call(self.tasks.get, task, project, control=True)
                 result = failure(ToolCode.CANCELLED if control.cancel_requested_at_us is not None else ToolCode.INTERRUPTED)
             validated = await io.call(verify_result, result, action, current['manifest'], current['snapshot']['root_ref'],
                 project, current['snapshot']['snapshot_id'], int((time.monotonic()-started)*1000))
@@ -136,6 +142,8 @@ class ToolService:
 
     async def cleanup_task(self, task, project, *, io):
         rows = await io.call(self.repo.processes, task, project)
+        for row in rows:
+            await self.runner.recover(row['attempt_id'])
         self.runner.assert_clean([r['attempt_id'] for r in rows])
         for row in rows:
             if row['cleanup_state'] == 'confirmed':

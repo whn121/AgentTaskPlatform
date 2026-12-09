@@ -9,7 +9,7 @@ from agent_task_platform.models.gateway import ModelGateway
 from agent_task_platform.models.scripted import FakeModel, FakeStep
 from agent_task_platform.persistence.database import Database
 from agent_task_platform.runtime.context import build_input, correction_input
-from agent_task_platform.runtime.engine import RuntimeEngine
+from runtime_bootstrap import preloop, prepared_engine as RuntimeEngine
 from agent_task_platform.runtime.repository import RuntimeRepository
 from runtime_support import SCOPE, PLAN, REPORT, BAD, SCHEMA_BAD
 
@@ -19,6 +19,7 @@ def response(text, usage=None):
 
 
 class LoopControl:
+    @preloop
     def __init__(self, root, steps=None, *, reopen=False, budget=None, clock=None, profile=None,
                  input_count=10, hook=None, extra_outputs=()):
         self.clock = clock or ManualClock()

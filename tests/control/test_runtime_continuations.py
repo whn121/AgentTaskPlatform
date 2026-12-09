@@ -62,6 +62,7 @@ class ContinuationTests(unittest.IsolatedAsyncioTestCase):
             try:
                 self.assertEqual((await self.drive(c)).execution_status, 'completed')
                 before = c.repo.snapshot(c.task, 'p')['checkpoint']
+                await c.engine.shutdown()  # Standalone receipt replay phase.
                 self.assertTrue(c.repo.prepare_continuation(**replay).replayed)
                 self.assertEqual(c.repo.snapshot(c.task, 'p')['checkpoint'], before)
                 self.assertEqual(c.scalar('SELECT COUNT(*) FROM attempts'), 3)

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-task-platform"
+version = "1.0.0"
+description = "Local read-only incident investigation with durable evidence and bounded execution"
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.110,<1", "uvicorn>=0.27,<1", "httpx>=0.27,<1"]
+
+[project.scripts]
+atp = "agent_task_platform.product.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["agent_task_platform*"]
+
+[tool.setuptools.package-data]
+"agent_task_platform.persistence" = ["migrations/*.sql"]
+"agent_task_platform.product" = ["resources/*"]
+
+[tool.setuptools.data-files]
+"share/agent-task-platform" = ["README.md", "FINAL_QUALITY.md", "UI_GUIDE.md", "EXTERNAL_ACCEPTANCE.md", "CHANGELOG.md"]
+"share/agent-task-platform/docs" = ["docs/PRD.md", "docs/first_case.md", "docs/PRODUCT_DELIVERY.md", "docs/ARCHITECTURE.md", "docs/RUNTIME_DESIGN.md", "docs/EXTERNAL_ACCEPTANCE.md"]

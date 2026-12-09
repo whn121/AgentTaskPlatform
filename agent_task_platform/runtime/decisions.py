@@ -4,7 +4,7 @@ import json
 import re
 
 from ..domain.errors import InvalidInput
-from ..domain.types import canonical_json, integer
+from ..domain.types import canonical_json, integer, MAX_RUNTIME_SCOPE_BYTES
 
 
 class DecisionError(InvalidInput):
@@ -116,7 +116,7 @@ class Decision:
         return self.payload["type"]
 
 
-def validate_decision(text, *, has_plan=False, scope=None, tool_enabled=False):
+def validate_decision(text, *, has_plan=False, scope=None, tool_enabled=False, diagnostic=False):
     obj = strict_json(text)
     fields(obj, "schema_version type body")
     if type(obj["schema_version"]) is not int or obj["schema_version"] != 1:
@@ -142,7 +142,8 @@ def validate_decision(text, *, has_plan=False, scope=None, tool_enabled=False):
             for values in (step["depends_on"], step["proposed_tools"]):
                 if not all(isinstance(v, str) for v in values) or len(set(values)) != len(values):
                     raise DecisionError()
-            if any(tool not in TOOLS for tool in step["proposed_tools"]):
+            from ..tools.contracts import REGISTRY
+            if any(tool not in TOOLS | (set(REGISTRY.diagnostic_names) if diagnostic else set()) for tool in step["proposed_tools"]):
                 raise DecisionError("UNKNOWN_TOOL")
         done, visiting = set(), set()
 
@@ -168,14 +169,15 @@ def validate_decision(text, *, has_plan=False, scope=None, tool_enabled=False):
             fields(action, "tool_name args")
             if not isinstance(action["tool_name"], str) or type(action["args"]) is not dict:
                 raise DecisionError()
-            if action["tool_name"] not in TOOLS:
+            from ..tools.contracts import REGISTRY
+            if action["tool_name"] not in TOOLS | (set(REGISTRY.diagnostic_names) if diagnostic else set()):
                 raise DecisionError("UNKNOWN_TOOL")
         # No tool schemas/executors are enabled in this slice. Reject the entire batch.
         if not tool_enabled:
             raise DecisionError("CAPABILITY_NOT_ENABLED")
         from ..tools.contracts import REGISTRY, ToolError
         for action in body['actions']:
-            if action['tool_name'] not in REGISTRY.names:
+            if action['tool_name'] not in REGISTRY.names + (REGISTRY.diagnostic_names if diagnostic else ()):
                 raise DecisionError('CAPABILITY_NOT_ENABLED')
             try:
                 REGISTRY.validate(action['tool_name'], action['args'])
@@ -183,15 +185,15 @@ def validate_decision(text, *, has_plan=False, scope=None, tool_enabled=False):
                 raise DecisionError(exc.code) from exc
     else:
         fields(body, "scope outcome observed_facts hypotheses supported_root_causes missing_evidence recommendations limitations")
-        text_field(body["scope"])
+        text_field(body["scope"], MAX_RUNTIME_SCOPE_BYTES)
         if scope is not None and body["scope"] != scope:
             raise DecisionError("REPORT_VALIDATION_FAILED")
         if body["outcome"] not in ("insufficient_evidence", "root_cause_supported"):
             raise DecisionError()
         for key in ("observed_facts", "hypotheses", "supported_root_causes", "recommendations"):
             array(body[key])
-        if body["outcome"] == "root_cause_supported" or body['supported_root_causes'] or (not tool_enabled and any(body[k] for k in
-                ("observed_facts", "hypotheses"))):
+        if ((not diagnostic and (body["outcome"] == "root_cause_supported" or body['supported_root_causes'])) or (not tool_enabled and any(body[k] for k in
+                ("observed_facts", "hypotheses")))):
             raise DecisionError("EVIDENCE_CAPABILITY_UNAVAILABLE")
         if tool_enabled:
             def refs(values, required=False):
@@ -204,6 +206,17 @@ def validate_decision(text, *, has_plan=False, scope=None, tool_enabled=False):
                     if not isinstance(ref, str) or not re.fullmatch('[0-9a-f]{64}', ref):
                         raise DecisionError('REPORT_VALIDATION_FAILED')
             claim_ids = set()
+            if diagnostic:
+                if (body['outcome'] == 'root_cause_supported') != bool(body['supported_root_causes']):
+                    raise DecisionError('CAUSAL_VERIFICATION_REQUIRED')
+                for root in body['supported_root_causes']:
+                    fields(root, 'cause_id support_refs counter_refs verification_refs confidence')
+                    text_field(root['cause_id'], 128)
+                    refs(root['support_refs'], True)
+                    refs(root['counter_refs'])
+                    refs(root['verification_refs'], True)
+                    if root['confidence'] != 'supported_by_source_replay':
+                        raise DecisionError('CAUSAL_VERIFICATION_REQUIRED')
             for fact in body['observed_facts']:
                 fields(fact, 'claim_id text evidence_refs')
                 text_field(fact['claim_id'], 32)

@@ -121,16 +121,20 @@ class BudgetRepository:
 
         receipt = self.db.command(command_id, "authorize_dispatch", {"attempt": attempt_id, "project": project_id}, operation)
         if not receipt.replayed:
-            with self._permit_lock:
-                self._permits[attempt_id] = receipt.result["nonce"]
+            def grant():
+                with self._permit_lock:
+                    self._permits[attempt_id] = receipt.result["nonce"]
+            self.db.local_effect(grant)
         return receipt
 
     def consume_dispatch_permit(self, attempt_id: str, project_id: str) -> bool:
         """One local handoff only; future adapters must not infer authority from a receipt."""
         if not self.db.healthy:
             raise InvalidState("storage is not healthy")
-        with self._permit_lock:
-            nonce = self._permits.pop(attempt_id, None)
+        def consume():
+            with self._permit_lock:
+                return self._permits.pop(attempt_id, None)
+        nonce = self.db.local_effect(consume)
         if nonce is None:
             return False
         with self.db.read() as conn:

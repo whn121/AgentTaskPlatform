@@ -12,7 +12,7 @@ from agent_task_platform.investigation.query import EvidenceFilter,Investigation
 from agent_task_platform.models.contracts import ModelResponse,Usage,FakeTokenCounter
 from agent_task_platform.models.scripted import FakeModel,FakeStep,Fault
 from agent_task_platform.models.gateway import ModelGateway
-from agent_task_platform.runtime.engine import RuntimeEngine
+from runtime_bootstrap import preloop, prepared_engine as RuntimeEngine
 from agent_task_platform.tools.contracts import REGISTRY
 from investigation_support import InvestigationControl,SCOPE
 
@@ -32,10 +32,11 @@ def decision(revision,proposals,actions,execute=(),stop=None):
 
 
 class InvestigationLoopControl(InvestigationControl):
-    def __init__(self,root,*,script=None,hook=None,mode='both',budget=None,syntax_errors=0,known_retry=False,final_report_gate=False):
+    @preloop
+    def __init__(self,root,*,script=None,hook=None,mode='both',budget=None,syntax_errors=0,known_retry=False,final_report_gate=False,isolation_policy=None):
         self.script_factory=script;self.mode=mode
         self.syntax_errors=syntax_errors;self.known_retry=known_retry
-        super().__init__(root,execution=True,budget=budget,counter_inputs=self.registry,final_report_gate=final_report_gate,
+        super().__init__(root,execution=True,budget=budget,counter_inputs=self.registry,final_report_gate=final_report_gate,isolation_policy=isolation_policy,
                          counter_outputs=lambda c:tuple((t,100) for t in c.execution_texts+(['{'] if c.syntax_errors else [])))
         steps=[FakeStep(response=ModelResponse('{',Usage(100,100,0))) for _ in range(syntax_errors)]
         if known_retry:

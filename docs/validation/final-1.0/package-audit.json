@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "installed_package": "/tmp/atp-ui-work/installed-venv/lib/python3.12/site-packages/agent_task_platform/__init__.py",
+  "wheel_members_match_current_source": 108,
+  "ui_resources": true,
+  "guides": true,
+  "zip_crc": true,
+  "sha256": "bb8977c3ccd191a91a8ba7ef8cfc16afdf3ae6434a92f4a0492e1b7951e451f7",
+  "bytes": 430155
+}

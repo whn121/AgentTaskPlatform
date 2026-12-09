@@ -1,0 +1,86 @@
+[
+  {
+    "name": "installed-pip-check-final",
+    "command": [
+      "/tmp/atp-ui-work/installed-venv/bin/python",
+      "-m",
+      "pip",
+      "check"
+    ],
+    "exit_code": 0,
+    "status": "PASS",
+    "seconds": 0.255375,
+    "log": "docs/validation/final-1.0/installed-pip-check-final.log"
+  },
+  {
+    "name": "installed-package-audit",
+    "command": [
+      "/tmp/atp-ui-work/installed-venv/bin/python",
+      "-B",
+      "/tmp/atp-ui-work/audit_install.py"
+    ],
+    "exit_code": 0,
+    "status": "PASS",
+    "seconds": 0.0457,
+    "log": "docs/validation/final-1.0/installed-package-audit.log"
+  },
+  {
+    "name": "installed-version",
+    "command": [
+      "/tmp/atp-ui-work/installed-venv/bin/atp",
+      "--version"
+    ],
+    "exit_code": 0,
+    "status": "PASS",
+    "seconds": 0.044405,
+    "log": "docs/validation/final-1.0/installed-version.log"
+  },
+  {
+    "name": "installed-heldout-help",
+    "command": [
+      "/tmp/atp-ui-work/installed-venv/bin/python",
+      "-B",
+      "-m",
+      "agent_task_platform.evaluation.heldout",
+      "--help"
+    ],
+    "exit_code": 0,
+    "status": "PASS",
+    "seconds": 0.069594,
+    "log": "docs/validation/final-1.0/installed-heldout-help.log"
+  },
+  {
+    "name": "javascript-syntax",
+    "command": [
+      "node",
+      "--check",
+      "/home/whn/AgentTaskPlatform/agent_task_platform/product/resources/ui.js"
+    ],
+    "exit_code": 0,
+    "status": "PASS",
+    "seconds": 0.017174,
+    "log": "docs/validation/final-1.0/javascript-syntax.log"
+  },
+  {
+    "name": "git-diff-check",
+    "command": [
+      "git",
+      "-C",
+      "/home/whn/AgentTaskPlatform",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "status": "PASS",
+    "seconds": 0.013241,
+    "log": "docs/validation/final-1.0/git-diff-check.log"
+  },
+  {
+    "name": "python-syntax",
+    "status": "PASS",
+    "exit_code": 0,
+    "files": 94,
+    "seconds": 0.094607,
+    "command": "compile() all current agent_task_platform/*.py and scripts/ui_acceptance.py without generating bytecode"
+  }
+]

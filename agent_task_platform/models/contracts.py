@@ -6,7 +6,7 @@ import asyncio
 
 from ..budget.pricing import SyntheticPrice
 from ..domain.errors import InvalidInput
-from ..domain.types import canonical_json, content_hash, identifier, integer
+from ..domain.types import canonical_json, content_hash, identifier, integer, MAX_REQUEST_INPUT_TOKENS
 
 
 class ErrorCode(StrEnum):
@@ -19,6 +19,7 @@ class ErrorCode(StrEnum):
     TRANSPORT = "MODEL_TRANSPORT_ERROR"
     INVALID_RESPONSE = "MODEL_INVALID_RESPONSE"
     OUTPUT_LIMIT = "MODEL_OUTPUT_LIMIT"
+    INPUT_LIMIT = "MODEL_INPUT_LIMIT"
     RESULT_UNKNOWN = "MODEL_RESULT_UNKNOWN"
     ADAPTER_EXCEPTION = "MODEL_ADAPTER_EXCEPTION"
     SCRIPT_EXHAUSTED = "FAKE_SCRIPT_EXHAUSTED"
@@ -44,7 +45,7 @@ class Usage:
         if self.cached_input_tokens is not None:
             if self.input_tokens is None or self.cached_input_tokens > self.input_tokens:
                 raise InvalidInput("cached usage requires a covering total input count")
-        if self.source not in ("fake_reported", "unknown"):
+        if self.source not in ("fake_reported", "provider_reported", "unknown"):
             raise InvalidInput("unsupported usage provenance")
 
 
@@ -94,14 +95,32 @@ class ModelProfile:
 
     def __post_init__(self):
         identifier(self.version, "profile_version")
-        if not self.version.startswith("scripted-"):
-            raise InvalidInput("only offline scripted profiles are implemented")
+        if not self.version.startswith(("scripted-", "openai-")):
+            raise InvalidInput("unsupported model profile")
         for field in ("timeout_us", "window_tokens", "input_soft_limit", "safety_tokens"):
             integer(getattr(self, field), field, minimum=1)
-        if self.timeout_us > 30_000_000 or self.input_soft_limit > 6144:
+        ceiling = 24576 if self.version.startswith('openai-') else 6144
+        if self.timeout_us > 30_000_000 or self.input_soft_limit > ceiling:
             raise InvalidInput("profile exceeds M1 request limits")
         if self.price is not None and not isinstance(self.price, SyntheticPrice):
-            raise InvalidInput("only synthetic control prices are supported")
+            raise InvalidInput("versioned integer token rates required")
+
+
+def request_input_tokens(model_input, profile, counter):
+    """Apply the hard reservation cap before any reserve/dispatch responsibility.
+
+    Real provider input must also satisfy the supported byte-tokenizer bound,
+    even if an internal caller supplies a smaller counter.
+    """
+    tokens = counter.count_input(model_input)
+    integer(tokens, 'input_tokens')
+    if profile.version.startswith('openai-'):
+        from .openai import UTF8UpperCounter
+        tokens = max(tokens, UTF8UpperCounter().count_input(model_input))
+    if tokens > min(MAX_REQUEST_INPUT_TOKENS, profile.input_soft_limit,
+                    profile.window_tokens - model_input.max_output_tokens - profile.safety_tokens):
+        raise InvalidInput('CONTEXT_BUDGET_EXCEEDED')
+    return tokens
 
 
 @dataclass(frozen=True)

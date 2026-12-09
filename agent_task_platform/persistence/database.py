@@ -3,33 +3,82 @@
 This is a local-filesystem, one-instance store. It does not own model I/O.
 """
 from contextlib import contextmanager
+from contextvars import ContextVar
+from concurrent.futures import Future
+import asyncio
 import fcntl
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import sqlite3
 from threading import BoundedSemaphore, Lock
 import time
 from typing import Callable
+from functools import wraps
+from threading import get_ident
 from uuid import uuid4
 
 from ..clock import Clock, SystemClock
 from ..domain.errors import (CommitUnknown, Conflict, InstanceLocked, InvalidInput,
-                             SchemaError, StorageUnavailable)
+                             InvalidState, SchemaError, StorageUnavailable)
 from ..domain.types import canonical_json, content_hash, identifier
 from .commands import CommandReceipt
 from .writer import Writer
 
+# Trusted RepositoryIO context, captured before crossing the writer queue.
+# No inheritance from asyncio Tasks into worker threads is assumed.
+command_admission = ContextVar('repository-command-admission', default=None)
+_external_command = ContextVar('trusted-task-control-command', default=None)
+
+
+def task_control(kind):
+    """Fixed trusted TaskRepository entry, never a caller-supplied kind grant."""
+    def decorate(fn):
+        @wraps(fn)
+        def invoke(repository, *args, **kwargs):
+            grant = (repository.db, kind, fn)
+            token = _external_command.set(grant)
+            try:
+                return fn(repository, *args, **kwargs)
+            finally:
+                _external_command.reset(token)
+        return invoke
+    return decorate
+
 
 class Database:
+    _close_owners = set()
+    _close_owners_lock = Lock()
+    _close_receipts = {}  # Independent root established before publication.
+
     def __init__(self, path: str | Path, *, clock: Clock | None = None,
                  fault_hook: Callable[[str, str], None] | None = None):
+        # Reject before opening any FD: construction starts the SQLite writer.
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            raise StorageUnavailable('Database initialization requires a pre-loop host')
+        self._initialization = 'NOT_STARTED'
+        self._writer = None
         self.path = Path(path).resolve()
         self.clock = clock or SystemClock()
         self.epoch = str(uuid4())
         self.fault_hook = fault_hook  # Trusted test hook; never loaded from task data.
         self._state_lock = Lock()
+        self._command_leases = {}
+        self._engine_generation = object()
+        # Never hold _state_lock while stopping/joining the writer. It calls
+        # back into Database health checks under that lock.
+        self._close_lock = Lock()
+        self._close_future = None
+        self._close_state = 'OPEN'
+        self._writer_close_state = 'NOT_STARTED'
+        self._fd_close_state = 'OPEN'
+        self._closing_fd = None
         # Report projection validation is CPU/read intensive and idempotent;
         # one gate admission avoids duplicate submissions exhausting read slots.
         self._report_validation_lock = Lock()
@@ -50,20 +99,79 @@ class Database:
                 fcntl.flock(self._fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError as exc:
                 raise InstanceLocked("database already owned") from exc
-            self._writer = Writer(self._open_writer, self._execute)
+            self._writer = Writer(self._open_writer, self._execute, start=False)
+            self._initialization = 'STARTING'
+            self._writer.prepare()
+            self._initialization = 'READY'
         except BaseException:
+            if (self._writer is not None and self._writer.startup != 'NOT_STARTED' and
+                    not (self._writer.stop_confirmed and self._writer.join_confirmed)):
+                # Writer's startup registry retains its bound Database and FD.
+                # Do not unlock an inode that a late writer may still use.
+                self._initialization = 'UNKNOWN'
+                raise
             os.close(self._fd)
             self._fd = None
             raise
 
     @property
+    def prepared(self) -> bool:
+        with self._state_lock:
+            return (self._initialization == 'READY' and self._close_state == 'OPEN' and not self._closed and
+                    self._writer.startup == 'READY')
+
+    @property
     def healthy(self) -> bool:
         with self._state_lock:
-            return self._healthy and not self._closed
+            return self._healthy and not self._closed and self._close_state == 'OPEN'
 
     def _set_health(self, value: bool) -> None:
         with self._state_lock:
             self._healthy = value
+
+    def bind_engine(self, engine):
+        with self._state_lock:
+            if getattr(self, '_runtime_engine', None) is not None:
+                raise InvalidState('one Runtime Engine per Database')
+            if (self._command_leases or
+                    self._close_state != 'OPEN'):
+                raise InvalidState('Database ownership or command activity unconfirmed')
+            self._runtime_engine = engine
+            self._engine_generation = object()
+            self._engine_binding = object()
+            return self._engine_binding
+
+    def release_engine(self, engine, *, binding=None):
+        with self._state_lock:
+            if getattr(self, '_runtime_engine', None) is not engine:
+                return
+            if self._command_leases:
+                raise InvalidState('Database commands still owned')
+            if binding is None or binding is not self._engine_binding:
+                raise InvalidState('Database release requires its Engine binding')
+            self._runtime_engine = None
+            self._engine_binding = None
+            self._engine_generation = object()
+
+    def local_effect(self, effect):
+        """Permit mutation has the same owner boundary as writer commands."""
+        admission = command_admission.get()
+        lease = object()
+        with self._state_lock:
+            if self._close_state != 'OPEN':
+                raise StorageUnavailable('Database stopping')
+            manager = getattr(self, '_runtime_engine', None)
+            self._command_leases[lease] = (manager, self._engine_generation)
+        try:
+            if manager is not None:
+                from ..runtime.io import _CallAuthority, AdmissionStopped
+                if (not isinstance(admission, _CallAuthority) or admission.io._manager is not manager or
+                        getattr(getattr(admission.fn, '__self__', None), 'db', None) is not self):
+                    raise AdmissionStopped('managed permit requires Engine authority')
+            return effect() if admission is None else admission.commit_local(effect)
+        finally:
+            with self._state_lock:
+                self._command_leases.pop(lease, None)
 
     def _open_writer(self) -> sqlite3.Connection:
         if os.stat(self.path).st_ino != os.fstat(self._fd).st_ino:
@@ -135,15 +243,50 @@ class Database:
                 *, control: bool = False, timeout: float = 5) -> CommandReceipt:
         identifier(command_id, "command_id")
         identifier(kind, "command_type")
+        if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
+            raise StorageUnavailable('command deadline expired')  # No lease or work exists yet.
         fingerprint = content_hash({"kind": kind, "payload": payload})
+        admission = command_admission.get()
+        external = _external_command.get()
+        origin = get_ident()
+        lease = object()
+        submission = self._writer.submission(command_id, lease)
+        with self._state_lock:
+            if self._close_state != 'OPEN':
+                raise StorageUnavailable('Database stopping')
+            manager = getattr(self, '_runtime_engine', None)
+            generation = self._engine_generation
+            self._command_leases[lease] = (manager, generation, submission)
 
-        def execute(conn: sqlite3.Connection, deadline: float):
+        def transaction(conn: sqlite3.Connection, deadline: float):
             if not self.healthy:
                 raise StorageUnavailable("storage requires reconciliation")
             commit_started = False
             committed = False
             try:
                 self._fault("before_begin", command_id)
+                with self._state_lock:
+                    if (self._close_state != 'OPEN' or
+                            getattr(self, '_runtime_engine', None) is not manager or
+                            self._engine_generation is not generation):
+                        raise InvalidState('Database command ownership changed')
+                if manager is not None:
+                    from .repositories import TaskRepository
+                    names = {'register_project': 'register_project', 'submit_task': 'submit',
+                             'claim_waiting': 'claim_waiting', 'request_cancel': 'request_cancel',
+                             'expire_queued': 'expire_queued'}
+                    trusted_source = (getattr(TaskRepository, names[kind]).__wrapped__
+                                      if kind in names else None)
+                    if (external is not None and external[0] is self and external[1] == kind and
+                            external[2] is trusted_source):
+                        manager._authorize_control(kind)
+                    else:
+                        from ..runtime.io import _CallAuthority, AdmissionStopped
+                        if not isinstance(admission, _CallAuthority):
+                            raise AdmissionStopped('managed Database requires Engine authority')
+                        admission.database_command(manager, self, conn, kind, payload, origin)
+                elif admission is not None:
+                    admission()  # Linearize THIS transaction before BEGIN.
                 conn.execute("BEGIN IMMEDIATE")
                 old = conn.execute("SELECT * FROM command_results WHERE command_id=?", (command_id,)).fetchone()
                 if old:
@@ -194,7 +337,35 @@ class Database:
                     raise StorageUnavailable("database command failed") from exc
                 raise
 
-        return self._writer.submit(execute, control=control, timeout=timeout).result()
+        def execute(conn, deadline):
+            try:
+                return transaction(conn, deadline)
+            finally:
+                with self._state_lock:
+                    self._command_leases.pop(lease, None)
+        # A partial submit exception cannot prove that the writer did not take
+        # this responsibility. Keep the lease unless actual execute finishes.
+        try:
+            future = self._writer.submit(execute, control=control, timeout=timeout, submission=submission)
+        except BaseException:
+            phase, _ = submission.snapshot()
+            if (phase == 'NOT_ACCEPTED' and submission.writer is self._writer and
+                    submission.command_id == command_id and submission.lease is lease):
+                with self._state_lock:
+                    self._command_leases.pop(lease, None)
+            raise
+        def completed(done):
+            # A returned Writer Future also proves termination when a queued
+            # command expired/cancelled before execute was entered. No such
+            # evidence exists when submit itself failed before handoff.
+            with self._state_lock:
+                self._command_leases.pop(lease, None)
+        future.add_done_callback(completed)
+        try:
+            return future.result()
+        finally:
+            if future.done():
+                completed(future)
 
     def _fault(self, phase: str, command_id: str) -> None:
         if self.fault_hook:
@@ -230,7 +401,7 @@ class Database:
 
     @contextmanager
     def read(self):
-        if self._closed:
+        if self._closed or self._close_state != 'OPEN':
             raise StorageUnavailable("database closed")
         if not self._read_slots.acquire(timeout=0.1):
             raise StorageUnavailable("reader capacity exhausted")
@@ -250,14 +421,69 @@ class Database:
             self._read_slots.release()
 
     def close(self) -> None:
-        if self._closed:
-            return
-        self._writer.close()
-        with self._state_lock:
-            self._closed = True
-        if self._fd is not None:
-            os.close(self._fd)
-            self._fd = None
+        owner, completion = False, None
+        try:
+            with self._close_lock:
+                if self._close_future is None:
+                    with self._state_lock:
+                        if self._command_leases:
+                            raise StorageUnavailable('Database commands still owned')
+                        self._close_state = 'STOPPING'
+                    completion = Future()
+                    with self._close_owners_lock:
+                        self._close_receipts[self] = completion
+                    owner = True
+                    self._close_future = completion
+                    self._close_state = 'STOPPING'
+                else:
+                    completion = self._close_future
+            if not owner:
+                return completion.result()  # No lock across writer/waiter join.
+            with self._close_owners_lock:
+                self._close_owners.add(self)
+            with self._close_lock:
+                self._writer_close_state = 'STOPPING'
+            self._writer.close()
+            with self._close_lock:
+                self._writer_close_state = 'STOPPED'
+                self._closing_fd, self._fd = self._fd, None
+                self._fd_close_state = 'CLOSING'
+                fd = self._closing_fd
+            try:
+                if fd is not None:
+                    os.close(fd)  # This numeric FD is claimed exactly once.
+            except BaseException:
+                with self._close_lock:
+                    self._fd_close_state = 'UNKNOWN'
+                raise
+            with self._close_lock:
+                self._fd_close_state = 'CLOSED'
+                self._closing_fd = None
+            with self._state_lock:
+                self._closed = True
+            with self._close_lock:
+                self._close_state = 'CLOSED'
+        except BaseException as error:
+            if not owner:
+                raise
+            with self._close_lock:
+                self._close_state = 'UNKNOWN'
+                if self._writer_close_state != 'STOPPED':
+                    self._writer_close_state = 'UNKNOWN'
+            completion.set_exception(error)
+            raise
+        completion.set_result(None)
+        with self._close_owners_lock:
+            self._close_owners.discard(self)
+            self._close_receipts.pop(self, None)
+
+    @property
+    def close_status(self):
+        with self._close_lock:
+            return dict(state=self._close_state, writer=self._writer_close_state,
+                        writer_stopped=self._writer.stop_confirmed,
+                        writer_joined=self._writer.join_confirmed,
+                        fd=self._fd_close_state)
 
     def __enter__(self):
         return self

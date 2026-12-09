@@ -57,6 +57,9 @@ def decode_checkpoint(text):
         raise CheckpointError('invalid checkpoint JSON') from exc
     if type(obj) is not dict:
         raise CheckpointError('checkpoint must be object')
+    if obj.get('schema_version') == 4 and type(obj.get('schema_version')) is int:
+        from .diagnostic_checkpoints import DiagnosticCheckpoint
+        return DiagnosticCheckpoint(obj)
     if obj.get('schema_version') == 3 and type(obj.get('schema_version')) is int:
         from .investigation_checkpoints import InvestigationCheckpoint
         return InvestigationCheckpoint(obj)

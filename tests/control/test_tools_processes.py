@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import threading
 from tempfile import TemporaryDirectory
 import time
 import unittest
@@ -15,18 +16,23 @@ from tool_support import ToolControl
 
 
 def probe_launch(mode, *, first_only=False):
-    original=asyncio.create_subprocess_exec
+    # Runner now creates through its retained creator thread, not an asyncio
+    # subprocess transport. Keep the private probe at that actual boundary.
+    from agent_task_platform.tools import runner
+    original=runner.subprocess.Popen
     count=0
-    async def launch(*args,**kwargs):
+    lock=threading.Lock()
+    def launch(args,**kwargs):
         nonlocal count
         values=list(args)
-        if Path(values[3]).name=='supervisor.py':
-            count+=1
-            if not first_only or count==1:
-                values[3]=str(Path('tests/control/tool_probe_supervisor.py').absolute())
-                values.append(mode)
-        return await original(*values,**kwargs)
-    return patch('asyncio.create_subprocess_exec',side_effect=launch)
+        with lock:
+            if len(values)>3 and Path(values[3]).name=='supervisor.py':
+                count+=1
+                if not first_only or count==1:
+                    values[3]=str(Path('tests/control/tool_probe_supervisor.py').absolute())
+                    values.append(mode)
+        return original(values,**kwargs)
+    return patch.object(runner.subprocess,'Popen',side_effect=launch)
 
 
 async def drive(c, op):

@@ -27,38 +27,91 @@ def stop_signal(*_):
 
 
 def group_members(pgid):
+    """Live members only; a deliberately retained zombie is not live work."""
     members = []
     for p in Path('/proc').iterdir():
         if not p.name.isdigit():
             continue
         try:
             if os.getpgid(int(p.name)) == pgid:
-                members.append(int(p.name))
-        except ProcessLookupError:
+                status = (p / 'stat').read_text()
+                state = status[status.rindex(')') + 2:].split()[0]
+                if state not in ('Z', 'X', 'x'):
+                    members.append(int(p.name))
+        except (FileNotFoundError, ProcessLookupError):
             pass
     return members
 
 
-def cleanup(worker):
-    pgid = worker.pid
-    for sig, wait in ((signal.SIGTERM, .2), (signal.SIGKILL, 1.3)):
+class WorkerLifecycle:
+    """Sole reaper of the session leader; never use Popen.poll()/wait() early.
+
+    This single-threaded supervisor keeps SIGCHLD at its default disposition.
+    A running or unreaped leader reserves its PID/PGID across group signals.
+    /proc is only an emptiness observation, never the authority to signal.
+    """
+    def __init__(self, process):
+        self.process = process
+        self.pid = process.pid
+        self.cleanup_started = False
+        self.clean = False
+        self.reaped = False
+        self.signalling_finished = False
+
+    def observe_exit(self):
+        if self.reaped or self.process.returncode is not None:
+            raise ChildProcessError('worker leader is no longer retained')
+        result = os.waitid(os.P_PID, self.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        if result is None or result.si_pid == 0:
+            return None
+        if result.si_pid != self.pid:
+            raise ChildProcessError('unexpected worker identity')
+        return result.si_status if result.si_code == os.CLD_EXITED else -result.si_status
+
+    def reap(self):
+        # Only cleanup calls this, after it has finished ALL group signalling.
+        if not self.signalling_finished:
+            raise RuntimeError('cannot release leader before final group signal')
+        pid, status = os.waitpid(self.pid, 0)
+        if pid != self.pid:
+            raise ChildProcessError('unexpected worker reap')
+        self.process.returncode = os.waitstatus_to_exitcode(status)
+        self.reaped = True
+        # Adopted descendants can be reaped now: no later signal uses the PGID.
         try:
-            os.killpg(pgid, sig)
-        except ProcessLookupError:
-            pass
-        end = time.monotonic() + wait
-        while time.monotonic() < end:
-            worker.poll()
-            try:
-                while os.waitpid(-1, os.WNOHANG)[0]:
-                    pass
-            except ChildProcessError:
+            while os.waitpid(-1, os.WNOHANG)[0]:
                 pass
-            if not group_members(pgid):
-                worker.wait()
-                return True
-            time.sleep(.01)
-    return not group_members(pgid)
+        except ChildProcessError:
+            pass
+
+
+def cleanup(worker):
+    if worker.cleanup_started:
+        return worker.clean  # Even a failed attempt must never reuse an old PGID.
+    worker.cleanup_started = True
+    try:
+        for sig, wait in ((signal.SIGTERM, .2), (signal.SIGKILL, 1.3)):
+            # waitid proves we still own an unreaped child, even if it exited.
+            # No other path in this supervisor is allowed to reap that leader.
+            worker.observe_exit()
+            try:
+                os.killpg(worker.pid, sig)
+            except ProcessLookupError:
+                pass
+            end = time.monotonic() + wait
+            while time.monotonic() < end:
+                exited = worker.observe_exit()
+                if exited is not None and not group_members(worker.pid):
+                    worker.signalling_finished = True
+                    worker.reap()
+                    worker.clean = True
+                    return True
+                time.sleep(.01)
+        # The leader remains retained on failure. Reentry is a no-signal refusal.
+        return False
+    except OSError:
+        # ECHILD includes unexpected early reaping: do not signal/retry by number.
+        return False
 
 
 def send(value):
@@ -83,26 +136,32 @@ def main():
     request = sys.stdin.buffer.readline(65537)
     if not request.endswith(b'\n') or len(request) > 65536:
         return
+    if signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
+        raise RuntimeError('worker retention requires default SIGCHLD disposition')
+    if not hasattr(os, 'waitid') or not hasattr(os, 'WNOWAIT'):
+        raise RuntimeError('non-reaping worker exit observation required')
     # Fixed executable and fixed trusted entry. No PYTHONPATH, HOME, proxy,
     # model credentials or arbitrary script selected by request.
     worker = subprocess.Popen([sys.executable, '-I', '-B', str(WORKER_ENTRY),
                                str(root_fd), str(os.getpid())], stdin=subprocess.PIPE,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, close_fds=True, pass_fds=(root_fd,lifecycle_fd),
         env={'LANG': 'C.UTF-8'}, cwd='/', start_new_session=True)
-    os.close(root_fd)
-    send({'kind': 'ready', 'nonce': nonce, 'supervisor': identity(os.getpid()),
-          'worker': identity(worker.pid), 'pgid': worker.pid})
-    selector = selectors.DefaultSelector()
-    selector.register(lifeline, selectors.EVENT_READ, 'lifeline')
-    selector.register(0, selectors.EVENT_READ, 'control')
-    selector.register(worker.stdout, selectors.EVENT_READ, 'out')
-    selector.register(worker.stderr, selectors.EVENT_READ, 'err')
+    lifecycle = WorkerLifecycle(worker)
+    selector = None
     output, errors = bytearray(), bytearray()
     dispatched = False
     code = None
     # Hard wall ceiling remains active even if API event loop/Clock is stuck.
     deadline = time.monotonic() + 5.0
     try:
+        os.close(root_fd)
+        send({'kind': 'ready', 'nonce': nonce, 'supervisor': identity(os.getpid()),
+              'worker': identity(worker.pid), 'pgid': worker.pid})
+        selector = selectors.DefaultSelector()
+        selector.register(lifeline, selectors.EVENT_READ, 'lifeline')
+        selector.register(0, selectors.EVENT_READ, 'control')
+        selector.register(worker.stdout, selectors.EVENT_READ, 'out')
+        selector.register(worker.stderr, selectors.EVENT_READ, 'err')
         while True:
             if stopping:
                 code = 'TOOL_INTERRUPTED'
@@ -132,8 +191,9 @@ def main():
                             code = 'TOOL_OUTPUT_LIMIT'
             if code:
                 break
-            if worker.poll() is not None:
-                if worker.returncode != 0:
+            exitcode = lifecycle.observe_exit()
+            if exitcode is not None:
+                if exitcode != 0:
                     code = 'TOOL_PROCESS_EXIT'
                 # Drain the finite pipe after exit without waiting for EOF from
                 # a descendant. cleanup closes any same-group inherited writers.
@@ -148,8 +208,9 @@ def main():
                         code = 'TOOL_OUTPUT_LIMIT'
                 break
     finally:
-        clean = cleanup(worker)
-        selector.close()
+        clean = cleanup(lifecycle)
+        if selector is not None:
+            selector.close()
         for stream in (worker.stdin, worker.stdout, worker.stderr):
             if stream and not stream.closed:
                 stream.close()

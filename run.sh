@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# 启动平台（默认监听 8000）
-set -uo pipefail
+# Explicit pre-loop durable product host. Does not invoke the legacy app/ demo.
+set -euo pipefail
 cd "$(dirname "$0")"
 
-export MODEL_BASE_URL="${MODEL_BASE_URL:-http://127.0.0.1:18081/v1}"
-export MODEL_NAME="${MODEL_NAME:-qwen2.5-0.5b-instruct}"
-
-exec .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port "${PORT:-8000}"
+: "${ATP_CONFIG:?Set ATP_CONFIG to an operator-reviewed configuration outside the repository}"
+exec .venv/bin/python -B -m agent_task_platform.product serve --config "$ATP_CONFIG" --port "${PORT:-8000}"

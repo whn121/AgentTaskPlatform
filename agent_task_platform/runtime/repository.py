@@ -8,7 +8,7 @@ import json
 
 from ..budget.service import BudgetRepository
 from ..domain.errors import BudgetExceeded, Conflict, InvalidInput, InvalidState
-from ..domain.types import Reservation, ExecutionStatus as S, InvestigationOutcome as O, canonical_json, content_hash, identifier
+from ..domain.types import Reservation, ExecutionStatus as S, InvestigationOutcome as O, canonical_json, content_hash, identifier, runtime_scope
 from ..models.contracts import (CallResult, ErrorCode, ModelFailure, ModelInput, ModelProfile,
                                 ModelResponse, ResultState)
 from ..persistence.repositories import TaskRepository, expect_version, get_task, live_task, event
@@ -60,7 +60,7 @@ class RuntimeRepository:
 
     def attach(self, command_id, task_id, project_id, *, expected_version, profile, counter,
                script_version="scripted-v1", investigation_case=None, investigation_execution=False, final_report_gate=False,
-               isolation_policy=None):
+               isolation_policy=None, diagnostic=False):
         if not isinstance(profile, ModelProfile):
             raise InvalidInput("scripted ModelProfile required")
         identifier(counter.fingerprint, "counter fingerprint")
@@ -74,8 +74,15 @@ class RuntimeRepository:
             frozen_input = json.loads(conn.execute('SELECT input_json FROM task_inputs WHERE task_id=?', (task_id,)).fetchone()[0])
         if frozen_input['snapshot_refs']:
             from ..tools.contracts import REGISTRY
-            body.update(engine_version='tools-v1', tools=REGISTRY.definitions(), checkpoint_version=2,
+            body.update(engine_version='tools-v1', tools=REGISTRY.definitions(diagnostic=diagnostic), checkpoint_version=2,
                         snapshot_id=frozen_input['snapshot_refs'][0])
+        if diagnostic:
+            if type(diagnostic) is not bool or not frozen_input['snapshot_refs'] or investigation_case is not None:
+                raise InvalidInput('diagnostic protocol requires its own authorized snapshot')
+            body['diagnostic_protocol'] = 'diagnostic-replay-v1'
+            if frozen_input.get('incident_scope') is not None:
+                body['incident_scope_hash'] = content_hash(frozen_input['incident_scope'])
+            body['checkpoint_version'] = 4
         if investigation_case is not None:
             from ..investigation.case_bundle import CaseBundle
             if not isinstance(investigation_case, CaseBundle) or not frozen_input['snapshot_refs']:
@@ -113,8 +120,7 @@ class RuntimeRepository:
             inputs = json.loads(conn.execute("SELECT input_json FROM task_inputs WHERE task_id=?", (task_id,)).fetchone()[0])
             if inputs["profile_version"] != profile.version:
                 raise Conflict("task profile frozen")
-            if len(inputs["prompt"].encode("utf-8")) > 512:
-                raise InvalidInput("control report scope exceeds protocol bound")
+            runtime_scope(inputs['prompt'])
             now = self.db.clock.now()
             ref = content_hash({"task": task_id, "config": body_hash})
             conn.execute("INSERT INTO runtime_configs VALUES(?,?,?,?,?,?,?,?)",
@@ -171,9 +177,8 @@ class RuntimeRepository:
                 now = self.db.clock.now()
                 deadline = min(task["deadline_at"], now.utc_us + profile.timeout_us,
                                model_input.deadline_at_us or task["deadline_at"])
-        tokens = counter.count_input(model_input)
-        if tokens > min(profile.input_soft_limit, profile.window_tokens - model_input.max_output_tokens - profile.safety_tokens):
-            raise InvalidInput("CONTEXT_BUDGET_EXCEEDED")
+        from ..models.contracts import request_input_tokens
+        tokens = request_input_tokens(model_input, profile, counter)
         size = len(canonical_json(model_input.payload()).encode("utf-8"))
         identity = content_hash({"task": task_id, "project": project_id, "action": action,
                                  "input": model_input.payload(), "profile": asdict(profile),
@@ -218,13 +223,19 @@ class RuntimeRepository:
                 safe_content(response.text)
             output_bytes = len(response.text.encode("utf-8"))
             try:
-                output_tokens = counter.count_output(response.text)
+                output_tokens = (usage.output_tokens if cfg['profile']['version'].startswith('openai-')
+                                 else counter.count_output(response.text))
             except InvalidInput:
                 failure = ModelFailure(ErrorCode.INVALID_RESPONSE, False, ResultState.RETURNED)
             if (output_bytes > request["max_output_bytes"] or
                 (output_tokens is not None and output_tokens > request["max_output_tokens"]) or
                 response.finish_reason == "length"):
                 failure = ModelFailure(ErrorCode.OUTPUT_LIMIT, False, ResultState.RETURNED)
+            if (cfg['profile']['version'].startswith('openai-') and usage.input_tokens is not None and
+                    usage.input_tokens > input_tokens):
+                # Preserve actual usage, but stop if the supported tokenizer
+                # bound was violated. Never repeat the already observed call.
+                failure = ModelFailure(ErrorCode.INPUT_LIMIT, False, ResultState.RETURNED)
             now = self.db.clock.now()
             if not already_persisted and (now.utc_us >= inv["deadline_at_us"] or
                 (inv["origin_epoch"] == self.db.epoch and now.monotonic_us >= inv["deadline_monotonic_us"])):
@@ -234,10 +245,12 @@ class RuntimeRepository:
             from ..budget.pricing import SyntheticPrice
             cost = SyntheticPrice(**cfg["profile"]["price"]).charge(usage.input_tokens, usage.cached_input_tokens, usage.output_tokens)
         # No retry authorization: this batch persists evidence, not automatic policy.
+        actual_input = ((usage.input_tokens if usage else None)
+                        if cfg['profile']['version'].startswith('openai-') else input_tokens)
         result = CallResult(attempt_id, attempt["attempt_no"], response if not failure else None,
                             failure, input_tokens, output_tokens, None, reported_usage=usage)
         return self.budget.commit_model_result(command_id, attempt_id, project_id,
-            result=result.payload(), actual={"input_tokens": input_tokens,
+            result=result.payload(), actual={"input_tokens": actual_input,
                 "input_bytes": len(canonical_json(request).encode("utf-8")), "output_tokens": output_tokens,
                 "output_bytes": output_bytes, "cost_nano_usd": cost},
             error_code=failure.code if failure else None, retryable=False)
@@ -283,7 +296,8 @@ class RuntimeRepository:
             error = "MODEL_RESULT_UNKNOWN" if call.failure.result_state == ResultState.UNKNOWN else call.failure.code.value
         else:
             try:
-                decision = validate_decision(call.response.text, has_plan=has_plan, scope=scope, tool_enabled=tools_enabled)
+                decision = validate_decision(call.response.text, has_plan=has_plan, scope=scope, tool_enabled=tools_enabled,
+                    diagnostic=frozen.get('diagnostic_protocol') == 'diagnostic-replay-v1')
                 if investigation_enabled and decision.kind == 'report':
                     raise InvalidState('INVESTIGATION_REPORT_NOT_ENABLED')
             except DecisionError as exc:
@@ -320,6 +334,9 @@ class RuntimeRepository:
                         validate_batch(conn, task_id, decision.payload['body'])
                     elif decision.kind == 'report':
                         validate_report_refs(conn, task_id, att['context_version'], decision.payload['body'])
+                        if frozen.get('diagnostic_protocol') == 'diagnostic-replay-v1':
+                            from ..diagnostics.report import validate_roots
+                            validate_roots(conn, task_id, att['context_version'], decision.payload['body'])
                     elif decision.kind == 'plan' and conn.execute('SELECT 1 FROM tool_batches WHERE task_id=?', (task_id,)).fetchone():
                         # Replanning completed work needs its own versioned contract;
                         # fail closed rather than silently erase action history.
@@ -364,11 +381,18 @@ class RuntimeRepository:
                 version = conn.execute("SELECT COALESCE(MAX(report_version),0)+1 FROM reports WHERE task_id=?", (task_id,)).fetchone()[0]
                 validation = {"validator_version": VALIDATOR_VERSION,
                               "capability": "source_checked_insufficient" if tools_enabled else "control_insufficient_only"}
+                outcome = O.INSUFFICIENT_EVIDENCE
+                if frozen.get('diagnostic_protocol') == 'diagnostic-replay-v1':
+                    outcome = O(decision.payload['body']['outcome'])
+                    validation = dict(validator_version='diagnostic-replay-v1',
+                        capability='source_checked_controlled_replay',
+                        limitation='Source provenance and replay structure checked; source truth and production causality are not certified.')
                 conn.execute("INSERT INTO reports VALUES(?,?,?,?,?,?,?,?)",
-                             (task_id, version, att["context_version"], "accepted", "insufficient_evidence",
+                             (task_id, version, att["context_version"], "accepted", outcome.value,
                               decision.encoded, canonical_json(validation), content_hash(decision.payload)))
-                conn.execute("UPDATE tasks SET outcome_reason='INSUFFICIENT_EVIDENCE' WHERE task_id=?", (task_id,))
-                self.tasks._terminal(conn, task, S.COMPLETED, O.INSUFFICIENT_EVIDENCE, None, command_id)
+                conn.execute("UPDATE tasks SET outcome_reason=? WHERE task_id=?",
+                    ('SOURCE_REPLAY_SUPPORTED' if outcome == O.ROOT_CAUSE_SUPPORTED else 'INSUFFICIENT_EVIDENCE', task_id))
+                self.tasks._terminal(conn, task, S.COMPLETED, outcome, None, command_id)
             return {"decision_id": decision_id, "disposition": disposition}
 
         return self.db.command(command_id, "accept_runtime_decision", {"task": task_id, "attempt": attempt_id,
@@ -387,6 +411,10 @@ class RuntimeRepository:
             if inp['snapshot_refs']:
                 from ..tools.state import visibility
                 extra['evidence'] = visibility(conn, task_id)
+                if attached and json.loads(config(conn, task_id)['body_json']).get('diagnostic_protocol'):
+                    source = conn.execute('SELECT manifest_json FROM snapshots WHERE snapshot_id=? AND project_id=?',
+                        (inp['snapshot_refs'][0], project_id)).fetchone()
+                    extra['authorized_sources'] = json.loads(source[0])['files']
                 extra['completed_steps'] = [r[0] for r in conn.execute('SELECT step_label FROM tool_batches b WHERE b.task_id=? '
                     "AND NOT EXISTS(SELECT 1 FROM tool_actions a WHERE a.decision_id=b.decision_id AND a.state!='completed') ORDER BY b.plan_version,b.step_label", (task_id,))]
             return dict(task=task, input=inp, checkpoint=cp, plan=json.loads(plan[0]) if plan else None, **extra)
@@ -515,9 +543,8 @@ class RuntimeRepository:
             action = f"round:{intent['round_seq']}"
             deadline = old['deadline_at_us'] if old else min(task['deadline_at'], self.db.clock.now().utc_us + profile.timeout_us,
                                                             model_input.deadline_at_us or task['deadline_at'])
-        tokens = counter.count_input(model_input)
-        if tokens > min(profile.input_soft_limit, profile.window_tokens - model_input.max_output_tokens - profile.safety_tokens):
-            raise InvalidInput('CONTEXT_BUDGET_EXCEEDED')
+        from ..models.contracts import request_input_tokens
+        tokens = request_input_tokens(model_input, profile, counter)
         identity = content_hash({'task': task_id, 'project': project_id, 'action': action, 'input': model_input.payload(),
                                  'profile': asdict(profile), 'counter': counter.fingerprint})
         price = profile.price

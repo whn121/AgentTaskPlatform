@@ -75,9 +75,11 @@ class ToolDefinition:
 class ToolRegistry:
     """Fixed registration. Callers cannot load modules or replace implementations."""
     names = ('read_file', 'read_config', 'query_logs')
+    diagnostic_names = ('query_metrics', 'query_traces', 'query_deployments', 'service_info', 'verify_hypothesis')
 
-    def definitions(self):
-        return [asdict(ToolDefinition(name)) | {'args': self.schema(name), 'result': 'observation-v1'} for name in self.names]
+    def definitions(self, *, diagnostic=False):
+        names = self.names + (self.diagnostic_names if diagnostic else ())
+        return [asdict(ToolDefinition(name)) | {'args': self.schema(name), 'result': 'observation-v1'} for name in names]
 
     def schema(self, name):
         if name == 'query_logs':
@@ -88,7 +90,7 @@ class ToolRegistry:
                 'line_base': 1, 'line_interval': 'closed', 'byte_interval': 'half-open UTF-8'}
 
     def validate(self, name, args, files=None):
-        if name not in self.names:
+        if name not in self.names + self.diagnostic_names:
             raise ToolError('UNKNOWN_TOOL')
         if type(args) is not dict:
             raise ToolError(ToolCode.INVALID_ARGUMENT)
@@ -125,6 +127,8 @@ class ToolRegistry:
             if (not entry or (name == 'query_logs' and entry['kind'] != 'log') or
                 (name == 'read_config' and entry['kind'] != 'config') or
                 (name == 'read_file' and entry['kind'] not in ('code','config','release','experiment'))):
+                raise ToolError(ToolCode.FORBIDDEN)
+            if name in self.diagnostic_names and (entry['kind'] != 'experiment' or not path.startswith('observations/')):
                 raise ToolError(ToolCode.FORBIDDEN)
         return dict(args)
 

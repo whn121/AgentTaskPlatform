@@ -22,6 +22,9 @@ class FinalReportGateTests(unittest.IsolatedAsyncioTestCase):
         tmp=TemporaryDirectory();self.addCleanup(tmp.cleanup)
         c=ReportControl(tmp.name,**kw);self.addAsyncCleanup(c.close_loop)
         await asyncio.wait_for(c.run(),15)
+        # These tests exercise the standalone report repository after Runtime
+        # execution, not an unowned write into a live managed Database.
+        await c.engine.shutdown()
         return c
 
     def assert_consistent(self,c):
@@ -399,6 +402,7 @@ class FinalReportGateTests(unittest.IsolatedAsyncioTestCase):
         result=await c.run()
         self.assertEqual(result.execution_status,'running')
         self.assertNotIn('report_gate',c.repo.snapshot(c.task,'p')['checkpoint'])
+        await c.engine.shutdown()  # Standalone legacy-policy validation.
         with self.assertRaises(InvalidState):FinalReportRepository(c.db).generate('no-gate',c.task,'p',expected_revision=3)
         self.assertEqual(c.scalar('SELECT COUNT(*) FROM final_report_policies'),0)
 

@@ -1,0 +1,37 @@
+{
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "kernel": "6.6.114.1-microsoft-standard-WSL2",
+  "architecture": "x86_64",
+  "python": "3.12.3",
+  "os_release": "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.4 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n",
+  "cgroup_filesystem": [
+    "nodev\toverlay",
+    "\tudf",
+    "\txfs",
+    "nodev\t9p",
+    "nodev\tefivarfs",
+    "nodev\tmqueue",
+    "nodev\tselinuxfs",
+    "nodev\tpstore",
+    "nodev\tautofs",
+    "nodev\tconfigfs"
+  ],
+  "cgroup_membership": "0::/init.scope\n",
+  "cgroup_controllers": "cpuset cpu io memory hugetlb pids rdma\n",
+  "env_presence": {
+    "ATP_API_TOKEN": false,
+    "ATP_MODEL_API_KEY": false,
+    "ATP_MODEL_BASE_URL": false,
+    "ATP_MODEL_NAME": false,
+    "ATP_LOGS_TOKEN": false,
+    "ATP_METRICS_TOKEN": false,
+    "ATP_TRACES_TOKEN": false,
+    "ATP_CHANGES_TOKEN": false,
+    "ATP_INVENTORY_TOKEN": false,
+    "ATP_LAB_HOST": false,
+    "ATP_LAB_AUTHORIZATION": false,
+    "ATP_DEPLOY_TEST_HOST": false,
+    "ATP_HOLDOUT_MANIFEST": false
+  },
+  "authorization": "No explicit independent lab or test deployment target found in task/config; current host is not an authorized isolation lab."
+}

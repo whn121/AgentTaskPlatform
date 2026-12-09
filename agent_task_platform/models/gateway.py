@@ -105,11 +105,8 @@ class ModelGateway:
             raise InvalidState("model call cancelled before reservation")
         version, task_end = self._preflight(task_id, project_id, logical_action_id, model_input, identity)
         deadline = min(self.clock.now().monotonic_us + self.profile.timeout_us, task_end)
-        input_tokens = self.counter.count_input(model_input)
-        input_limit = min(self.profile.input_soft_limit,
-                          self.profile.window_tokens - model_input.max_output_tokens - self.profile.safety_tokens)
-        if input_tokens > input_limit:
-            raise InvalidInput("CONTEXT_BUDGET_EXCEEDED")
+        from .contracts import request_input_tokens
+        input_tokens = request_input_tokens(model_input, self.profile, self.counter)
         input_bytes = len(canonical_json(model_input.payload()).encode("utf-8"))
         price = self.profile.price
         reservation = Reservation(input_tokens, input_bytes, model_input.max_output_tokens,
@@ -154,7 +151,7 @@ class ModelGateway:
             raise asyncio.CancelledError()
         return result
 
-    async def _guarded_complete(self, request: ModelRequest, cancel: asyncio.Event):
+    async def _guarded_complete(self, request: ModelRequest, cancel: asyncio.Event, *, io=None):
         # Authorization may consume the last available time. Never start local
         # adapter I/O after the deadline, even though the durable intent must
         # conservatively remain unknown until reconciliation.
@@ -162,7 +159,27 @@ class ModelGateway:
             return None, ModelFailure(ErrorCode.CANCELLED, False, ResultState.UNKNOWN)
         if self.clock.now().monotonic_us >= request.deadline_monotonic_us:
             return None, ModelFailure(ErrorCode.TIMEOUT, True, ResultState.UNKNOWN)
-        operation = asyncio.create_task(self.adapter.complete(request, cancel))
+        async def dispatch():
+            if cancel.is_set():
+                raise AdapterFailure(ModelFailure(ErrorCode.CANCELLED, False, ResultState.UNKNOWN))
+            if self.clock.now().monotonic_us >= request.deadline_monotonic_us:
+                raise AdapterFailure(ModelFailure(ErrorCode.TIMEOUT, True, ResultState.UNKNOWN))
+            if io is not None:
+                # Actual adapter entry, not permit creation or task scheduling.
+                # STOPPING wins if this child has not reached this boundary.
+                io.begin_dispatch(attempt_id=request.attempt_id)
+                from ..isolation.session import SessionModelAdapter
+                if isinstance(self.adapter, SessionModelAdapter):
+                    with self.adapter.session.dispatch_context(io, request.attempt_id):
+                        return await self.adapter.complete(request, cancel)
+            return await self.adapter.complete(request, cancel)
+        from ..runtime.io import AdmissionStopped
+        try:
+            operation = asyncio.create_task(dispatch()) if io is None else io.model_task(dispatch(), request.attempt_id)
+        except AdmissionStopped:
+            # Durable intent/consumed permit already exists; refusing a new
+            # local child must still produce an outcome for finite settlement.
+            return None, ModelFailure(ErrorCode.CANCELLED, False, ResultState.UNKNOWN)
         timer = asyncio.create_task(self.clock.sleep_until(request.deadline_monotonic_us))
         cancellation = asyncio.create_task(cancel.wait())
         try:
@@ -196,13 +213,17 @@ class ModelGateway:
         if response is not None:
             output_bytes = len(response.text.encode("utf-8"))
             try:
-                output_tokens = self.counter.count_output(response.text)
+                output_tokens = (response.usage.output_tokens if self.profile.version.startswith('openai-')
+                                 else self.counter.count_output(response.text))
             except InvalidInput:
                 failure = ModelFailure(ErrorCode.INVALID_RESPONSE, False, ResultState.RETURNED)
             if (output_bytes > request.input.max_output_bytes or
                 (output_tokens is not None and output_tokens > request.input.max_output_tokens) or
                 response.finish_reason == "length"):
                 failure = ModelFailure(ErrorCode.OUTPUT_LIMIT, False, ResultState.RETURNED)
+            if (self.profile.version.startswith('openai-') and response.usage.input_tokens is not None and
+                    response.usage.input_tokens > request.input_tokens):
+                failure = ModelFailure(ErrorCode.INPUT_LIMIT, False, ResultState.RETURNED)
         retry_delay = 0
         retry_at = None
         if failure and failure.retryable:
@@ -221,7 +242,9 @@ class ModelGateway:
         if (usage and usage.input_tokens is not None and usage.output_tokens is not None
                 and usage.cached_input_tokens is not None and self.profile.price is not None):
             actual_cost = self.profile.price.charge(usage.input_tokens, usage.cached_input_tokens, usage.output_tokens)
-        actual = {"input_tokens": request.input_tokens, "input_bytes": len(canonical_json(request.input.payload()).encode("utf-8")),
+        actual_input = ((usage.input_tokens if usage else None)
+                        if self.profile.version.startswith('openai-') else request.input_tokens)
+        actual = {"input_tokens": actual_input, "input_bytes": len(canonical_json(request.input.payload()).encode("utf-8")),
                   "output_tokens": output_tokens, "output_bytes": output_bytes, "cost_nano_usd": actual_cost}
         # Failure body is never accepted/persisted as valid model content. usage
         # remains in the outcome only for successful transport envelopes.
@@ -245,6 +268,10 @@ class ModelGateway:
             return CallResult.from_payload(json.loads(att['result_json']), replayed=True)
         if att['dispatch_state'] != 'reserved':
             raise InvalidState('unknown intent cannot be dispatched again')
+        from .contracts import request_input_tokens
+        restored = restore_input(json.loads(inv['request_json']))
+        if request_input_tokens(restored, self.profile, self.counter) > saved['input_tokens']:
+            raise InvalidInput('CONTEXT_BUDGET_EXCEEDED')
         await io.call(self.budget.authorize_dispatch, self.command_id(inv['invocation_id'], 'dispatch'),
                       attempt_id, project_id)
         await boundary('after_intent', att['task_id'])
@@ -259,7 +286,7 @@ class ModelGateway:
             restore_input(json.loads(inv['request_json'])), saved['input_tokens'], deadline)
         interrupted = False
         try:
-            response, failure = await self._guarded_complete(request, cancel)
+            response, failure = await self._guarded_complete(request, cancel, io=io)
         except asyncio.CancelledError:
             response, failure = None, ModelFailure(ErrorCode.CANCELLED, False, ResultState.UNKNOWN)
             interrupted = True

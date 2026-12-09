@@ -1,0 +1,623 @@
+{
+  "mode": "local_http_acceptance_with_synthetic_model_sources_and_tool_process_boundary",
+  "real_model_verified": false,
+  "real_data_sources_verified": false,
+  "real_linux_isolation_verified": false,
+  "production_deployed": false,
+  "http_api": true,
+  "http_provider": true,
+  "source_protocols": {
+    "files": {
+      "logs/service.jsonl": "log",
+      "observations/metrics.jsonl": "experiment",
+      "observations/traces.jsonl": "experiment",
+      "observations/deployments.jsonl": "experiment",
+      "observations/service.jsonl": "experiment"
+    },
+    "categories": [
+      "logs",
+      "metrics",
+      "traces",
+      "deployments",
+      "service"
+    ],
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/loki/api/v1/query_range"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/query_range"
+      },
+      {
+        "method": "GET",
+        "path": "/api/search"
+      },
+      {
+        "method": "GET",
+        "path": "/deployments"
+      },
+      {
+        "method": "GET",
+        "path": "/services/sample"
+      }
+    ],
+    "records": 5
+  },
+  "investigation": {
+    "task": "5ccec5b6-b7b0-42ec-b67f-5f913bea359c",
+    "report_hash": "fcc6a51c92a40871c3f2fc674d967a62e05837fbd19c0d04f27a70cb48dc5665",
+    "history_count": 3,
+    "execution_status": "completed",
+    "model_calls": 3,
+    "tool_calls": 3,
+    "evidence_count": 3,
+    "report": {
+      "version": 1,
+      "body": {
+        "body": {
+          "hypotheses": [
+            {
+              "counter_refs": [],
+              "missing": [
+                "Independent production confirmation"
+              ],
+              "support_refs": [
+                "3fa31e0057869ff7756066dc0106acc68ef27d76e389054bb50fc4497cbc565d"
+              ],
+              "text": "Symptoms require a controlled replay to establish causality"
+            }
+          ],
+          "limitations": [
+            "Local source observations do not certify production causality. No repair was executed."
+          ],
+          "missing_evidence": [
+            "Independent production confirmation"
+          ],
+          "observed_facts": [],
+          "outcome": "root_cause_supported",
+          "recommendations": [],
+          "scope": "Requests cannot reach the service listener.",
+          "supported_root_causes": [
+            {
+              "cause_id": "listener_disabled",
+              "confidence": "supported_by_source_replay",
+              "counter_refs": [],
+              "support_refs": [
+                "c513cab361bb0f9a2aef59d0b4922dced828118a926a91d1a03180f6c1922951"
+              ],
+              "verification_refs": [
+                "c513cab361bb0f9a2aef59d0b4922dced828118a926a91d1a03180f6c1922951"
+              ]
+            }
+          ]
+        },
+        "schema_version": 1,
+        "type": "report"
+      },
+      "validation": {
+        "capability": "source_checked_controlled_replay",
+        "limitation": "Source provenance and replay structure checked; source truth and production causality are not certified.",
+        "validator_version": "diagnostic-replay-v1"
+      },
+      "hash": "fcc6a51c92a40871c3f2fc674d967a62e05837fbd19c0d04f27a70cb48dc5665"
+    },
+    "evidence": [
+      {
+        "evidence_id": "3fa31e0057869ff7756066dc0106acc68ef27d76e389054bb50fc4497cbc565d",
+        "project_id": "local",
+        "snapshot_id": "ff233bce3ead563598ba0e87f7a2c7cddeab42896987e1748286021460bf7034",
+        "source_path": "observations/metrics.jsonl",
+        "source_kind": "experiment",
+        "source_hash": "57e8145bfb06db0f4f31cdb713ace46032833b82340638761c66541e32f6bf99",
+        "view_hash": "57e8145bfb06db0f4f31cdb713ace46032833b82340638761c66541e32f6bf99",
+        "start_line": 1,
+        "end_line": 1,
+        "start_byte": 0,
+        "end_byte": 572,
+        "content": "{\"collected_at_us\":1796782152028880,\"environment\":null,\"identity_status\":\"known\",\"instance\":\"local\",\"kind\":\"metric\",\"labels\":{\"__name__\":\"errors\",\"instance\":\"local\",\"service\":\"sample\"},\"metric\":\"errors\",\"request_service_match\":true,\"requested_service\":\"sample\",\"response_hash\":\"f4f143899ba3099b169280d75ac8192761f46ba74eb42dfcedd0d77a37d4a36f\",\"revision\":null,\"schema_version\":2,\"series_id\":\"168548c41f54944f24cf9ef97c7e503b4ea5399d7f53f9889b207b794ec6d1d2\",\"service\":\"sample\",\"source\":\"local-metrics\",\"timestamp_us\":1800000000000000,\"unit\":\"micro_units\",\"value\":1000000}\n",
+        "policy_version": "reviewed-redacted-v1",
+        "payload_json": "{\"content\":\"{\\\"collected_at_us\\\":1796782152028880,\\\"environment\\\":null,\\\"identity_status\\\":\\\"known\\\",\\\"instance\\\":\\\"local\\\",\\\"kind\\\":\\\"metric\\\",\\\"labels\\\":{\\\"__name__\\\":\\\"errors\\\",\\\"instance\\\":\\\"local\\\",\\\"service\\\":\\\"sample\\\"},\\\"metric\\\":\\\"errors\\\",\\\"request_service_match\\\":true,\\\"requested_service\\\":\\\"sample\\\",\\\"response_hash\\\":\\\"f4f143899ba3099b169280d75ac8192761f46ba74eb42dfcedd0d77a37d4a36f\\\",\\\"revision\\\":null,\\\"schema_version\\\":2,\\\"series_id\\\":\\\"168548c41f54944f24cf9ef97c7e503b4ea5399d7f53f9889b207b794ec6d1d2\\\",\\\"service\\\":\\\"sample\\\",\\\"source\\\":\\\"local-metrics\\\",\\\"timestamp_us\\\":1800000000000000,\\\"unit\\\":\\\"micro_units\\\",\\\"value\\\":1000000}\\n\",\"end_byte\":572,\"end_line\":1,\"path\":\"observations/metrics.jsonl\",\"policy_version\":\"reviewed-redacted-v1\",\"project_id\":\"local\",\"snapshot_id\":\"ff233bce3ead563598ba0e87f7a2c7cddeab42896987e1748286021460bf7034\",\"source_hash\":\"57e8145bfb06db0f4f31cdb713ace46032833b82340638761c66541e32f6bf99\",\"source_kind\":\"experiment\",\"start_byte\":0,\"start_line\":1,\"version\":\"evidence-v1\",\"view_hash\":\"57e8145bfb06db0f4f31cdb713ace46032833b82340638761c66541e32f6bf99\"}",
+        "tool_attempt_id": "f94af3cf-2927-43e2-89cb-f1b33a08f75f",
+        "acquired_at": 1796782152884696,
+        "evidence_scope": {
+          "version": "evidence-scope-v1",
+          "service": "sample",
+          "environment": null,
+          "instance": "local",
+          "revision": null,
+          "time_window": [
+            1800000000000000,
+            1800000000000000
+          ],
+          "source": "local-metrics"
+        },
+        "applicability": "incident"
+      },
+      {
+        "evidence_id": "c513cab361bb0f9a2aef59d0b4922dced828118a926a91d1a03180f6c1922951",
+        "project_id": "local",
+        "snapshot_id": "ff233bce3ead563598ba0e87f7a2c7cddeab42896987e1748286021460bf7034",
+        "source_path": "observations/replay.jsonl",
+        "source_kind": "experiment",
+        "source_hash": "173902fcd6e6c49729d788fd25cd71fcd3b6d8ea5b939563ad2f7ce16700a2f6",
+        "view_hash": "173902fcd6e6c49729d788fd25cd71fcd3b6d8ea5b939563ad2f7ce16700a2f6",
+        "start_line": 1,
+        "end_line": 1,
+        "start_byte": 0,
+        "end_byte": 394,
+        "content": "{\"baseline_failures\":20,\"cause_id\":\"listener_disabled\",\"changed_variable\":\"listener\",\"control_failures\":20,\"experiment_id\":\"service_unavailable-paired-20\",\"intervention_failures\":0,\"kind\":\"verification\",\"method\":\"paired_controlled_replay\",\"origin\":\"local_simulation\",\"other_fields_equal\":true,\"service\":\"sample\",\"source\":\"local-discrete-simulation\",\"timestamp_us\":1800000000000000,\"trials\":20}\n",
+        "policy_version": "reviewed-redacted-v1",
+        "payload_json": "{\"content\":\"{\\\"baseline_failures\\\":20,\\\"cause_id\\\":\\\"listener_disabled\\\",\\\"changed_variable\\\":\\\"listener\\\",\\\"control_failures\\\":20,\\\"experiment_id\\\":\\\"service_unavailable-paired-20\\\",\\\"intervention_failures\\\":0,\\\"kind\\\":\\\"verification\\\",\\\"method\\\":\\\"paired_controlled_replay\\\",\\\"origin\\\":\\\"local_simulation\\\",\\\"other_fields_equal\\\":true,\\\"service\\\":\\\"sample\\\",\\\"source\\\":\\\"local-discrete-simulation\\\",\\\"timestamp_us\\\":1800000000000000,\\\"trials\\\":20}\\n\",\"end_byte\":394,\"end_line\":1,\"path\":\"observations/replay.jsonl\",\"policy_version\":\"reviewed-redacted-v1\",\"project_id\":\"local\",\"snapshot_id\":\"ff233bce3ead563598ba0e87f7a2c7cddeab42896987e1748286021460bf7034\",\"source_hash\":\"173902fcd6e6c49729d788fd25cd71fcd3b6d8ea5b939563ad2f7ce16700a2f6\",\"source_kind\":\"experiment\",\"start_byte\":0,\"start_line\":1,\"version\":\"evidence-v1\",\"view_hash\":\"173902fcd6e6c49729d788fd25cd71fcd3b6d8ea5b939563ad2f7ce16700a2f6\"}",
+        "tool_attempt_id": "6c0a975f-9ea4-4851-8bb8-be8679bf9871",
+        "acquired_at": 1796782152943664,
+        "evidence_scope": {
+          "version": "evidence-scope-v1",
+          "service": "sample",
+          "environment": null,
+          "instance": null,
+          "revision": null,
+          "time_window": [
+            1800000000000000,
+            1800000000000000
+          ],
+          "source": "local-discrete-simulation"
+        },
+        "applicability": "incident"
+      },
+      {
+        "evidence_id": "d57381b8dfb05aeb726c47d56545fdf28748d7c715b635c7f2884f300a145c69",
+        "project_id": "local",
+        "snapshot_id": "ff233bce3ead563598ba0e87f7a2c7cddeab42896987e1748286021460bf7034",
+        "source_path": "logs/service.jsonl",
+        "source_kind": "log",
+        "source_hash": "2ab22eab3ad612e281dca25eb97f096153e91745a3b0f2cd71cf2e8f54ea6521",
+        "view_hash": "2ab22eab3ad612e281dca25eb97f096153e91745a3b0f2cd71cf2e8f54ea6521",
+        "start_line": 1,
+        "end_line": 1,
+        "start_byte": 0,
+        "end_byte": 433,
+        "content": "{\"collected_at_us\":1796782152028175,\"environment\":null,\"identity_status\":\"known\",\"instance\":null,\"kind\":\"log\",\"labels\":{\"service\":\"sample\"},\"message\":\"ERROR synthetic request failure\",\"request_id\":\"not_supplied\",\"requested_service\":\"sample\",\"response_hash\":\"b3938f98dc37eac8259e85a5ef99cf350e662ca45a6dc9166ffe9c2dad098cb2\",\"revision\":null,\"schema_version\":2,\"service\":\"sample\",\"source\":\"local-logs\",\"timestamp_us\":1800000000000000}\n",
+        "policy_version": "reviewed-redacted-v1",
+        "payload_json": "{\"content\":\"{\\\"collected_at_us\\\":1796782152028175,\\\"environment\\\":null,\\\"identity_status\\\":\\\"known\\\",\\\"instance\\\":null,\\\"kind\\\":\\\"log\\\",\\\"labels\\\":{\\\"service\\\":\\\"sample\\\"},\\\"message\\\":\\\"ERROR synthetic request failure\\\",\\\"request_id\\\":\\\"not_supplied\\\",\\\"requested_service\\\":\\\"sample\\\",\\\"response_hash\\\":\\\"b3938f98dc37eac8259e85a5ef99cf350e662ca45a6dc9166ffe9c2dad098cb2\\\",\\\"revision\\\":null,\\\"schema_version\\\":2,\\\"service\\\":\\\"sample\\\",\\\"source\\\":\\\"local-logs\\\",\\\"timestamp_us\\\":1800000000000000}\\n\",\"end_byte\":433,\"end_line\":1,\"path\":\"logs/service.jsonl\",\"policy_version\":\"reviewed-redacted-v1\",\"project_id\":\"local\",\"snapshot_id\":\"ff233bce3ead563598ba0e87f7a2c7cddeab42896987e1748286021460bf7034\",\"source_hash\":\"2ab22eab3ad612e281dca25eb97f096153e91745a3b0f2cd71cf2e8f54ea6521\",\"source_kind\":\"log\",\"start_byte\":0,\"start_line\":1,\"version\":\"evidence-v1\",\"view_hash\":\"2ab22eab3ad612e281dca25eb97f096153e91745a3b0f2cd71cf2e8f54ea6521\"}",
+        "tool_attempt_id": "65271a30-6faa-4707-ae7e-8fb19ec6c9b2",
+        "acquired_at": 1796782152821338,
+        "evidence_scope": {
+          "version": "evidence-scope-v1",
+          "service": "sample",
+          "environment": null,
+          "instance": null,
+          "revision": null,
+          "time_window": [
+            1800000000000000,
+            1800000000000000
+          ],
+          "source": "local-logs"
+        },
+        "applicability": "incident"
+      }
+    ],
+    "models": [
+      {
+        "attempt_id": "678a2242-e6ce-4f0c-acf4-a01d81033d9e",
+        "attempt_no": 1,
+        "dispatch_state": "intent",
+        "completion_state": "returned",
+        "error_code": null,
+        "started_at": 1796782152562028,
+        "finished_at": 1796782152615144,
+        "provider_usage_json": "{\"cached_input_tokens\":0,\"input_tokens\":2805,\"output_tokens\":71,\"source\":\"provider_reported\"}"
+      },
+      {
+        "attempt_id": "a02c152d-c460-425f-9391-96deb5cdbc3f",
+        "attempt_no": 1,
+        "dispatch_state": "intent",
+        "completion_state": "returned",
+        "error_code": null,
+        "started_at": 1796782152672773,
+        "finished_at": 1796782152714731,
+        "provider_usage_json": "{\"cached_input_tokens\":0,\"input_tokens\":3084,\"output_tokens\":113,\"source\":\"provider_reported\"}"
+      },
+      {
+        "attempt_id": "b920da3e-514a-4ca0-bb21-7ab6023fe002",
+        "attempt_no": 1,
+        "dispatch_state": "intent",
+        "completion_state": "returned",
+        "error_code": null,
+        "started_at": 1796782152965389,
+        "finished_at": 1796782153002118,
+        "provider_usage_json": "{\"cached_input_tokens\":0,\"input_tokens\":5298,\"output_tokens\":217,\"source\":\"provider_reported\"}"
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "event_type": "task_accepted",
+        "utc_us": 1796782152393055,
+        "payload_json": "{}"
+      },
+      {
+        "seq": 2,
+        "event_type": "task_started",
+        "utc_us": 1796782152393404,
+        "payload_json": "{}"
+      },
+      {
+        "seq": 3,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152533584,
+        "payload_json": "{\"command_id\":\"runtime:ac7cfe43a00b8ad38d32f1f08de59e3709a613b6346c4428efec8c36751dd41a\",\"revision\":2}"
+      },
+      {
+        "seq": 4,
+        "event_type": "runtime_attached",
+        "utc_us": 1796782152533619,
+        "payload_json": "{\"config_hash\":\"9960dc6348b60e5afa424513f85a907879408141f2211b0043050e9ed9a9b3a8\"}"
+      },
+      {
+        "seq": 5,
+        "event_type": "round_opened",
+        "utc_us": 1796782152564974,
+        "payload_json": "{\"round_id\":\"f610dd86ad5010333b5115c0ddc179e4ce3dd3a66a5ac1b9b129962dbbb230e2\",\"round_seq\":1}"
+      },
+      {
+        "seq": 6,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152565918,
+        "payload_json": "{\"command_id\":\"runtime:1d3ecb1604ee764886274e86c897e9a9c869d24a504dcd683dda26fdd8532d81\",\"revision\":3}"
+      },
+      {
+        "seq": 7,
+        "event_type": "attempt_reserved",
+        "utc_us": 1796782152566037,
+        "payload_json": "{\"attempt_no\":1}"
+      },
+      {
+        "seq": 8,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152603927,
+        "payload_json": "{\"command_id\":\"model:9dd24e551ce3b976695e4c23dc76847066b9859973a77c24e2e1c42beb8a6d2a\",\"revision\":4}"
+      },
+      {
+        "seq": 9,
+        "event_type": "attempt_dispatched",
+        "utc_us": 1796782152604049,
+        "payload_json": "{\"intent_only\":true}"
+      },
+      {
+        "seq": 10,
+        "event_type": "usage_reconciled",
+        "utc_us": 1796782152615120,
+        "payload_json": "{\"event_key\":\"adapter-outcome-v1\"}"
+      },
+      {
+        "seq": 11,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152617417,
+        "payload_json": "{\"command_id\":\"model:37f7ba103a02a6d9056065b9e9dbb06f29962f1c96960c3d819a9909714ec47b\",\"revision\":5}"
+      },
+      {
+        "seq": 12,
+        "event_type": "attempt_finished",
+        "utc_us": 1796782152617476,
+        "payload_json": "{\"error_code\":null,\"retryable\":false}"
+      },
+      {
+        "seq": 13,
+        "event_type": "decision_accepted",
+        "utc_us": 1796782152653096,
+        "payload_json": "{\"decision_id\":\"ba45b0f36c9eb55214f5ce95ce6de70523d33b9ebf05f4dcb62813464610b5d4\",\"error_code\":null}"
+      },
+      {
+        "seq": 14,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152653831,
+        "payload_json": "{\"command_id\":\"runtime:5b01c8a49096fb39cc087a9ce8f36ea161a6247c69dd5a15cc05d1d7ace80044\",\"revision\":6}"
+      },
+      {
+        "seq": 15,
+        "event_type": "round_opened",
+        "utc_us": 1796782152674192,
+        "payload_json": "{\"round_id\":\"a8a697e02cb600b16e169d58be49d1fd0f3d138e4d6ecb438009b4748973d235\",\"round_seq\":2}"
+      },
+      {
+        "seq": 16,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152674727,
+        "payload_json": "{\"command_id\":\"runtime:9c9ee2a67c49673d31486c8791e78a1ea8821c84f4c3c74957de00a38d24f0da\",\"revision\":7}"
+      },
+      {
+        "seq": 17,
+        "event_type": "attempt_reserved",
+        "utc_us": 1796782152674755,
+        "payload_json": "{\"attempt_no\":1}"
+      },
+      {
+        "seq": 18,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152703201,
+        "payload_json": "{\"command_id\":\"model:6f622e33a1b1f0ba5161d60e6125e3d0424d0085b84083b26a98051a4b1df303\",\"revision\":8}"
+      },
+      {
+        "seq": 19,
+        "event_type": "attempt_dispatched",
+        "utc_us": 1796782152703345,
+        "payload_json": "{\"intent_only\":true}"
+      },
+      {
+        "seq": 20,
+        "event_type": "usage_reconciled",
+        "utc_us": 1796782152714704,
+        "payload_json": "{\"event_key\":\"adapter-outcome-v1\"}"
+      },
+      {
+        "seq": 21,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152717818,
+        "payload_json": "{\"command_id\":\"model:275327b8bb1af07cd54be0413730db1190efc57450b10a2f9c3353c133ce0ef5\",\"revision\":9}"
+      },
+      {
+        "seq": 22,
+        "event_type": "attempt_finished",
+        "utc_us": 1796782152717849,
+        "payload_json": "{\"error_code\":null,\"retryable\":false}"
+      },
+      {
+        "seq": 23,
+        "event_type": "decision_accepted",
+        "utc_us": 1796782152749271,
+        "payload_json": "{\"decision_id\":\"690857c4454586d894cd4ccc0bd5405da22f51dedf9d72b898d026cc7641919c\",\"error_code\":null}"
+      },
+      {
+        "seq": 24,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152749914,
+        "payload_json": "{\"command_id\":\"runtime:db6c2c57718a69c2f04c4a8e3e7537551327331239754bc90038b46f56503da1\",\"revision\":10}"
+      },
+      {
+        "seq": 25,
+        "event_type": "attempt_reserved",
+        "utc_us": 1796782152785973,
+        "payload_json": "{\"action_id\":\"f2ea6d50edcfc3fc73c4a1bc09e31ebe82577a699171cd628923dabf28ab9ff0\",\"attempt_no\":1,\"cost\":\"N/A\",\"kind\":\"tool\",\"token\":\"N/A\",\"tool_attempt_id\":\"65271a30-6faa-4707-ae7e-8fb19ec6c9b2\"}"
+      },
+      {
+        "seq": 26,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152787311,
+        "payload_json": "{\"command_id\":\"tool:91d1f53156d6514c4ad6338e1ae0e6fc3c90f4fa662067dd1fae4caf84809fbe\",\"revision\":11}"
+      },
+      {
+        "seq": 27,
+        "event_type": "attempt_dispatched",
+        "utc_us": 1796782152810928,
+        "payload_json": "{\"action_id\":\"f2ea6d50edcfc3fc73c4a1bc09e31ebe82577a699171cd628923dabf28ab9ff0\",\"cost\":\"N/A\",\"intent_only\":true,\"kind\":\"tool\",\"token\":\"N/A\",\"tool_attempt_id\":\"65271a30-6faa-4707-ae7e-8fb19ec6c9b2\"}"
+      },
+      {
+        "seq": 28,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152811521,
+        "payload_json": "{\"command_id\":\"tool:9917539eeeb5b5e15595890decbe36c2ddf61b27cb6a5bb3a77ae4c288509292\",\"revision\":12}"
+      },
+      {
+        "seq": 29,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152822209,
+        "payload_json": "{\"command_id\":\"tool:db63d624ce9b03a691df2af0c72311f4632a8bcd1b54b4ec521013b90fff5632\",\"revision\":13}"
+      },
+      {
+        "seq": 30,
+        "event_type": "attempt_finished",
+        "utc_us": 1796782152822243,
+        "payload_json": "{\"action_id\":\"f2ea6d50edcfc3fc73c4a1bc09e31ebe82577a699171cd628923dabf28ab9ff0\",\"audit_only\":false,\"cost\":\"N/A\",\"error_code\":null,\"kind\":\"tool\",\"token\":\"N/A\",\"tool_attempt_id\":\"65271a30-6faa-4707-ae7e-8fb19ec6c9b2\"}"
+      },
+      {
+        "seq": 31,
+        "event_type": "attempt_reserved",
+        "utc_us": 1796782152857841,
+        "payload_json": "{\"action_id\":\"25edcda95d0e0b3aaef50fcceb193248676b94f182123145a672cc81cf8ae2de\",\"attempt_no\":1,\"cost\":\"N/A\",\"kind\":\"tool\",\"token\":\"N/A\",\"tool_attempt_id\":\"f94af3cf-2927-43e2-89cb-f1b33a08f75f\"}"
+      },
+      {
+        "seq": 32,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152858452,
+        "payload_json": "{\"command_id\":\"tool:59ca572f59e8d37a6b623a8bcb44503fad247acc8c2c7ba77e7fe2bbcb6565e8\",\"revision\":14}"
+      },
+      {
+        "seq": 33,
+        "event_type": "attempt_dispatched",
+        "utc_us": 1796782152874428,
+        "payload_json": "{\"action_id\":\"25edcda95d0e0b3aaef50fcceb193248676b94f182123145a672cc81cf8ae2de\",\"cost\":\"N/A\",\"intent_only\":true,\"kind\":\"tool\",\"token\":\"N/A\",\"tool_attempt_id\":\"f94af3cf-2927-43e2-89cb-f1b33a08f75f\"}"
+      },
+      {
+        "seq": 34,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152874913,
+        "payload_json": "{\"command_id\":\"tool:b458df335f1aa9a80fa1195999f782616b58f75ee431713588433a75a7b084e9\",\"revision\":15}"
+      },
+      {
+        "seq": 35,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152885603,
+        "payload_json": "{\"command_id\":\"tool:295a80b4249410998741a13ba173086eff056e44b7f2fa5f474d2dd03694cc8d\",\"revision\":16}"
+      },
+      {
+        "seq": 36,
+        "event_type": "attempt_finished",
+        "utc_us": 1796782152885638,
+        "payload_json": "{\"action_id\":\"25edcda95d0e0b3aaef50fcceb193248676b94f182123145a672cc81cf8ae2de\",\"audit_only\":false,\"cost\":\"N/A\",\"error_code\":null,\"kind\":\"tool\",\"token\":\"N/A\",\"tool_attempt_id\":\"f94af3cf-2927-43e2-89cb-f1b33a08f75f\"}"
+      },
+      {
+        "seq": 37,
+        "event_type": "attempt_reserved",
+        "utc_us": 1796782152917192,
+        "payload_json": "{\"action_id\":\"383b4f00b07d133dc863f0e87be4583896fa7f62e73111987b25adcd5876e41b\",\"attempt_no\":1,\"cost\":\"N/A\",\"kind\":\"tool\",\"token\":\"N/A\",\"tool_attempt_id\":\"6c0a975f-9ea4-4851-8bb8-be8679bf9871\"}"
+      },
+      {
+        "seq": 38,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152918007,
+        "payload_json": "{\"command_id\":\"tool:bfc8db49ebd8bf342e1217a401a37aa885caecddf1b46bd3f024bb4e65fc91c6\",\"revision\":17}"
+      },
+      {
+        "seq": 39,
+        "event_type": "attempt_dispatched",
+        "utc_us": 1796782152932621,
+        "payload_json": "{\"action_id\":\"383b4f00b07d133dc863f0e87be4583896fa7f62e73111987b25adcd5876e41b\",\"cost\":\"N/A\",\"intent_only\":true,\"kind\":\"tool\",\"token\":\"N/A\",\"tool_attempt_id\":\"6c0a975f-9ea4-4851-8bb8-be8679bf9871\"}"
+      },
+      {
+        "seq": 40,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152933254,
+        "payload_json": "{\"command_id\":\"tool:0a2361690bda95fe4bdc7d192eee96aaef26f7ac8123f6b36cd445580e9c1149\",\"revision\":18}"
+      },
+      {
+        "seq": 41,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152944216,
+        "payload_json": "{\"command_id\":\"tool:0151a3f8cd6276a88ed68b31a5092e81127f174f85931ba433db1dd0bd3b3f73\",\"revision\":19}"
+      },
+      {
+        "seq": 42,
+        "event_type": "attempt_finished",
+        "utc_us": 1796782152944248,
+        "payload_json": "{\"action_id\":\"383b4f00b07d133dc863f0e87be4583896fa7f62e73111987b25adcd5876e41b\",\"audit_only\":false,\"cost\":\"N/A\",\"error_code\":null,\"kind\":\"tool\",\"token\":\"N/A\",\"tool_attempt_id\":\"6c0a975f-9ea4-4851-8bb8-be8679bf9871\"}"
+      },
+      {
+        "seq": 43,
+        "event_type": "round_opened",
+        "utc_us": 1796782152966812,
+        "payload_json": "{\"round_id\":\"845e29e8a3f403c469d7f984a114cb259b87ae6fffcc30c33507bf33e07f83f7\",\"round_seq\":3}"
+      },
+      {
+        "seq": 44,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152967424,
+        "payload_json": "{\"command_id\":\"runtime:96f14c1323845dcd610e7516f854f9a5e3492559239e6aa5cab7945869788494\",\"revision\":20}"
+      },
+      {
+        "seq": 45,
+        "event_type": "attempt_reserved",
+        "utc_us": 1796782152967502,
+        "payload_json": "{\"attempt_no\":1}"
+      },
+      {
+        "seq": 46,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782152991830,
+        "payload_json": "{\"command_id\":\"model:57f5813513f3f6262a3b237cfe3a521c6b66686207c96efad3134803efcda68b\",\"revision\":21}"
+      },
+      {
+        "seq": 47,
+        "event_type": "attempt_dispatched",
+        "utc_us": 1796782152991930,
+        "payload_json": "{\"intent_only\":true}"
+      },
+      {
+        "seq": 48,
+        "event_type": "usage_reconciled",
+        "utc_us": 1796782153002091,
+        "payload_json": "{\"event_key\":\"adapter-outcome-v1\"}"
+      },
+      {
+        "seq": 49,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782153004260,
+        "payload_json": "{\"command_id\":\"model:2a7d80ac835da60ad3ec3e527927eee032bc23d9ef9b0a4810a55ed9839ebfc8\",\"revision\":22}"
+      },
+      {
+        "seq": 50,
+        "event_type": "attempt_finished",
+        "utc_us": 1796782153004288,
+        "payload_json": "{\"error_code\":null,\"retryable\":false}"
+      },
+      {
+        "seq": 51,
+        "event_type": "decision_accepted",
+        "utc_us": 1796782153044033,
+        "payload_json": "{\"decision_id\":\"fd3c7db9aeb856dc354b064834c2e16ceff767d6bcfe96b5f829aee7c9ccf0d4\",\"error_code\":null}"
+      },
+      {
+        "seq": 52,
+        "event_type": "checkpoint_committed",
+        "utc_us": 1796782153046568,
+        "payload_json": "{\"command_id\":\"runtime:978a54295bfe168ceaa32b1669374f19fbf31c510c2d99a6fd085bcf34fa1e99\",\"revision\":23}"
+      },
+      {
+        "seq": 53,
+        "event_type": "task_terminal",
+        "utc_us": 1796782153046683,
+        "payload_json": "{\"outcome\":\"root_cause_supported\",\"status\":\"completed\"}"
+      },
+      {
+        "seq": 54,
+        "event_type": "cleanup_confirmed",
+        "utc_us": 1796782153080684,
+        "payload_json": "{\"slot_id\":0}"
+      }
+    ],
+    "markdown": "# Investigation\n\nOutcome: root\\_cause\\_supported\n\nScope: Requests cannot reach the service listener\\.\n\n## Frozen incident scope\n\n- \\{\"environment\": null, \"instance\": null, \"project\\_id\": \"local\", \"revision\": null, \"service\": \"sample\", \"snapshot\\_id\": \"ff233bce3ead563598ba0e87f7a2c7cddeab42896987e1748286021460bf7034\", \"sources\": \\[\"local\\-discrete\\-simulation\", \"local\\-logs\", \"local\\-metrics\"\\], \"time\\_window\": \\[1799999999000000, 1800000001000000\\], \"version\": \"incident\\-scope\\-v1\"\\}\n\n## Observed facts\n\nUnknown / not provided\n\n## Hypotheses\n\nSymptoms require a controlled replay to establish causality\n\nSupporting evidence: 3fa31e0057869ff7756066dc0106acc68ef27d76e389054bb50fc4497cbc565d\n\nCounterevidence: Unknown / not provided\n\nUnresolved questions: Independent production confirmation\n\n## Source-supported cause\n\nlistener\\_disabled\n\nConfidence: supported\\_by\\_source\\_replay\n\nSupporting evidence: c513cab361bb0f9a2aef59d0b4922dced828118a926a91d1a03180f6c1922951\n\nCounterevidence: Unknown / not provided\n\nVerification results: c513cab361bb0f9a2aef59d0b4922dced828118a926a91d1a03180f6c1922951\n\n## Evidence\n\n- 3fa31e0057869ff7756066dc0106acc68ef27d76e389054bb50fc4497cbc565d — observations/metrics\\.jsonl:1 (tool f94af3cf\\-2927\\-43e2\\-89cb\\-f1b33a08f75f, acquired 1796782152884696)\n  Applicability: incident\n  Source scope: \\{\"environment\": null, \"instance\": \"local\", \"revision\": null, \"service\": \"sample\", \"source\": \"local\\-metrics\", \"time\\_window\": \\[1800000000000000, 1800000000000000\\], \"version\": \"evidence\\-scope\\-v1\"\\}\n  Excerpt: \\{\"collected\\_at\\_us\":1796782152028880,\"environment\":null,\"identity\\_status\":\"known\",\"instance\":\"local\",\"kind\":\"metric\",\"labels\":\\{\"\\_\\_name\\_\\_\":\"errors\",\"instance\":\"local\",\"service\":\"sample\"\\},\"metric\":\"errors\",\"request\\_service\\_match\":true,\"requested\\_service\":\"sample\",\"response\\_hash\":\"f4f143899ba3099b169280d75ac8192761f46ba74eb42dfcedd0d77a37d4a36f\",\"revision\":null,\"schema\\_version\":2,\"series\\_id\":\"168548c41f54944f24cf9ef97c7e503b4ea5399d7f53f9889b207b794ec6d1d2\",\"service\":\"sample\",\"source\":\"local\\-metrics\",\"timestamp\\_us\":1800000000000000,\"unit\":\"micro\\_units\",\"value\":1000000\\} ⏎ \n\n- c513cab361bb0f9a2aef59d0b4922dced828118a926a91d1a03180f6c1922951 — observations/replay\\.jsonl:1 (tool 6c0a975f\\-9ea4\\-4851\\-8bb8\\-be8679bf9871, acquired 1796782152943664)\n  Applicability: incident\n  Source scope: \\{\"environment\": null, \"instance\": null, \"revision\": null, \"service\": \"sample\", \"source\": \"local\\-discrete\\-simulation\", \"time\\_window\": \\[1800000000000000, 1800000000000000\\], \"version\": \"evidence\\-scope\\-v1\"\\}\n  Excerpt: \\{\"baseline\\_failures\":20,\"cause\\_id\":\"listener\\_disabled\",\"changed\\_variable\":\"listener\",\"control\\_failures\":20,\"experiment\\_id\":\"service\\_unavailable\\-paired\\-20\",\"intervention\\_failures\":0,\"kind\":\"verification\",\"method\":\"paired\\_controlled\\_replay\",\"origin\":\"local\\_simulation\",\"other\\_fields\\_equal\":true,\"service\":\"sample\",\"source\":\"local\\-discrete\\-simulation\",\"timestamp\\_us\":1800000000000000,\"trials\":20\\} ⏎ \n\n- d57381b8dfb05aeb726c47d56545fdf28748d7c715b635c7f2884f300a145c69 — logs/service\\.jsonl:1 (tool 65271a30\\-6faa\\-4707\\-ae7e\\-8fb19ec6c9b2, acquired 1796782152821338)\n  Applicability: incident\n  Source scope: \\{\"environment\": null, \"instance\": null, \"revision\": null, \"service\": \"sample\", \"source\": \"local\\-logs\", \"time\\_window\": \\[1800000000000000, 1800000000000000\\], \"version\": \"evidence\\-scope\\-v1\"\\}\n  Excerpt: \\{\"collected\\_at\\_us\":1796782152028175,\"environment\":null,\"identity\\_status\":\"known\",\"instance\":null,\"kind\":\"log\",\"labels\":\\{\"service\":\"sample\"\\},\"message\":\"ERROR synthetic request failure\",\"request\\_id\":\"not\\_supplied\",\"requested\\_service\":\"sample\",\"response\\_hash\":\"b3938f98dc37eac8259e85a5ef99cf350e662ca45a6dc9166ffe9c2dad098cb2\",\"revision\":null,\"schema\\_version\":2,\"service\":\"sample\",\"source\":\"local\\-logs\",\"timestamp\\_us\":1800000000000000\\} ⏎ \n\n## Missing evidence and limitations\n\n- Independent production confirmation\n- Local source observations do not certify production causality\\. No repair was executed\\.\n\n## Platform validation\n\n- Source provenance and replay structure checked; source truth and production causality are not certified\\.\n\n## Recommendations\n\nUnknown / not provided\n\n",
+    "insufficient": "insufficient_evidence",
+    "cancelled": "cancelled",
+    "duplicate_task": "5ccec5b6-b7b0-42ec-b67f-5f913bea359c",
+    "peer_requests": [
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions"
+      }
+    ]
+  },
+  "reopen": {
+    "reopened": true,
+    "report_hash": "fcc6a51c92a40871c3f2fc674d967a62e05837fbd19c0d04f27a70cb48dc5665",
+    "history_count": 3,
+    "provider_calls": 0
+  },
+  "backup": {
+    "archive": "/tmp/atp-ui-work/installed-http/backup.zip",
+    "files": 6,
+    "credentials_included": false,
+    "validated": true,
+    "published": true,
+    "durability": "fsync_completed"
+  },
+  "restore": {
+    "restored": true,
+    "files": 6,
+    "credentials_restored": false,
+    "validated": true,
+    "published": true,
+    "durability": "fsync_completed"
+  },
+  "restored_reopen": {
+    "reopened": true,
+    "report_hash": "fcc6a51c92a40871c3f2fc674d967a62e05837fbd19c0d04f27a70cb48dc5665",
+    "history_count": 3,
+    "provider_calls": 0
+  },
+  "elapsed_seconds": 3.298
+}

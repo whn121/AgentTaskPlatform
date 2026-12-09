@@ -16,13 +16,24 @@ from session_support import BrokerDouble, POLICY
 
 
 class SessionTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        # IsolatedAsyncioTestCase has not entered its loop yet.
+        self.session = IsolationSession()
+        self.session.prepare()
+        self.addAsyncCleanup(self.session._io.aclose)
+
     def assembly(self):
         broker = BrokerDouble()
-        session = IsolationSession()
+        session = self.session
         adapter = IsolatedFakeModelAdapter((FakeStep(),), session)
         self.enterContext(patch('agent_task_platform.isolation.session.BrokerClient', return_value=broker))
         self.addCleanup(broker.close_handles)
-        self.addCleanup(session.close)
+        async def close():
+            # Fault hooks model a broker, not production ownership state.
+            # Restore a valid response only AFTER each test's refusal assertions.
+            broker.drain.side_effect = broker.proof
+            await session.aclose()
+        self.addAsyncCleanup(close)
         return session, adapter, broker
 
     async def begin(self, session, adapter):
@@ -73,7 +84,7 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(session.cleanup_proof)
         self.assertFalse(session.drained)
 
-    async def test_partial_startup_cleanup_failure_keeps_unknown_and_closes_handles(self):
+    async def test_partial_startup_cleanup_failure_keeps_unknown_and_retry_handles(self):
         session, adapter, broker = self.assembly()
         broker.drain.side_effect = IsolationError('CGROUP_DRAINING')
         initialize = AsyncMock(side_effect=IsolationError('HANDSHAKE_FAILED'))
@@ -81,6 +92,10 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
             await session.begin('t', 'p', 123456, POLICY, initialize=initialize)
         self.assertFalse(session.drained)
         self.assertIsNone(session.cleanup_proof)
+        broker.close.assert_not_called()
+        broker.drain.side_effect = broker.proof
+        await session.aclose()
+        self.assertTrue(session.drained)
         broker.close.assert_called_once()
 
     async def test_session_drain_stops_pending_exchange_before_proving_cleanup(self):
@@ -96,17 +111,18 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_cancel_during_open_joins_thread_and_drains_owned_run(self):
         session, adapter, broker = self.assembly()
-        entered, release = threading.Event(), threading.Event()
+        entered, release = asyncio.Event(), threading.Event()
+        loop = asyncio.get_running_loop()
         def open_run(run, *_):
             broker.run = run
-            entered.set()
+            loop.call_soon_threadsafe(entered.set)
             if not release.wait(3):
                 raise RuntimeError('test open barrier timed out')
             return broker.channel
         broker.open.side_effect = open_run
         operation = asyncio.create_task(self.begin(session, adapter))
         try:
-            self.assertTrue(await asyncio.to_thread(entered.wait, 2))
+            await asyncio.wait_for(entered.wait(), 2)
             operation.cancel()
             await asyncio.sleep(0)
             self.assertFalse(operation.done())
@@ -134,14 +150,16 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
     async def test_close_without_drain_is_not_cleanup(self):
         session, adapter, broker = self.assembly()
         await self.begin(session, adapter)
-        session.close()
+        with self.assertRaisesRegex(IsolationError, 'REQUIRES_ACLOSE'):
+            session.close()
         self.assertFalse(session.drained)
         self.assertIsNone(session.cleanup_proof)
         broker.drain.assert_not_called()
-        with self.assertRaisesRegex(IsolationError, 'CLEANUP_UNCONFIRMED'):
-            await session.drain()
+        broker.close.assert_not_called()
         with self.assertRaisesRegex(IsolationError, 'BEFORE_DRAIN'):
             await session.evaluate({})
+        await session.aclose()
+        self.assertTrue(session.drained)
 
     async def test_wrong_run_and_malformed_cleanup_receipts_are_rejected(self):
         session, adapter, broker = self.assembly()

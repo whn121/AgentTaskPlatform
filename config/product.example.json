@@ -1,0 +1,31 @@
+{
+  "data_dir": "/tmp/atp-work/runtime",
+  "api_token_env": "ATP_API_TOKEN",
+  "provider": {
+    "base_url": "http://127.0.0.1:18081/v1",
+    "model": "operator-selected-model",
+    "api_key_env": "ATP_MODEL_API_KEY",
+    "timeout": 30
+  },
+  "snapshots": [
+    {
+      "alias": "incident-snapshot",
+      "project_id": "example",
+      "source_root": "/tmp/atp-work/source",
+      "reviewed": true,
+      "files": {
+        "logs/service.jsonl": "log",
+        "observations/metrics.jsonl": "experiment",
+        "observations/traces.jsonl": "experiment",
+        "observations/deployments.jsonl": "experiment",
+        "observations/service.jsonl": "experiment"
+      }
+    }
+  ],
+  "task_budget": {
+    "duration_us": 180000000,
+    "model_attempts": 12,
+    "tool_attempts": 12,
+    "max_rounds": 8
+  }
+}
