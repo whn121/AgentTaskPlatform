@@ -68,3 +68,5 @@ python -B scripts/ui_acceptance.py --output /tmp/new-ui-check
 本轮记录及截图见 docs/validation/final-1.0，具体成功/失败次数见 TEST_RESULTS.json。
 浏览器联调有真实页面、API HTTP、SQLite 与取消请求，但模型/数据及 OS 工具边界是显式模拟，不能算阶段 2–4 真验收。
 停止前台服务用 Ctrl-C，等待有序关闭。备份、恢复和异常关闭限制见 EXTERNAL_ACCEPTANCE.md；不要删除数据或清理 UNKNOWN 状态强制启动。
+
+调查进度显示实际持久化的模型/工具尝试、派发及完成状态、已记录耗时和预算余额。`unknown` 表示不能确认外部操作到底是否执行，不是可以安全重试的信号。展开审计事件可查看后端顺序；无已通过后端门禁的报告时不显示虚构结论。

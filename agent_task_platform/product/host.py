@@ -65,6 +65,10 @@ class ProductHost:
         self._front_requests = set()
         self._front_drain_timeout = 10
         self._dispatcher = self._closing = None
+        self._schedule_signal = asyncio.Event()
+        # The signal is only a hint; SQLite remains authoritative and periodic
+        # reconciliation covers missed notifications and queued deadlines.
+        self._reconcile_interval = .5
         self._starting = False
         self._close_waiters = 0
         self._database_closed = self._front_closed = False
@@ -191,7 +195,7 @@ class ProductHost:
             os.close(fd)
         return dict(services=sorted(services), sources=sorted(sources))
 
-    async def _front_call(self, fn, *args, business=False, **kwargs):
+    async def _front_call(self, fn, *args, business=False, wake_scheduler=False, **kwargs):
         # Loop-affine check + registration, before the first await. Only this
         # registered operation can enter front IO; caller cancellation joins it.
         self.engine._bind_loop()
@@ -200,8 +204,10 @@ class ProductHost:
         operation = asyncio.create_task(self.io.call(fn, *args, **kwargs))
         self._front_requests.add(operation)
         def completed(done):
-            if not done.cancelled():
-                done.exception()
+            if not done.cancelled() and done.exception() is None and wake_scheduler:
+                # Wake on durable acknowledgment even if the caller cancelled
+                # its HTTP request before getting the response.
+                self._schedule_signal.set()
             self._front_requests.discard(done)
         operation.add_done_callback(completed)
         cancelled = False
@@ -239,7 +245,8 @@ class ProductHost:
             prompt_version='diagnostic-replay-v1', time_window=tuple(time_window) if time_window else None,
             budget=budget, snapshot_refs=(self.catalog[snapshot][1],), incident_scope=scope)
         receipt = await self._front_call(self.repo.tasks.submit, 'event:' + content_hash(dict(
-            project=project_id, key=idempotency_key, input=request.payload())), request, business=True)
+            project=project_id, key=idempotency_key, input=request.payload())), request,
+            business=True, wake_scheduler=True)
         return dict(receipt.result, duplicate=receipt.replayed or receipt.result['duplicate'])
 
     def _scan(self):
@@ -267,8 +274,11 @@ class ProductHost:
             def done(task, key=key, terminal=terminal):
                 if not task.cancelled() and task.exception() is not None:
                     self._error = type(task.exception()).__name__
-                elif terminal:
-                    self._recovered_terminals.add(key)
+                elif not task.cancelled():
+                    if terminal:
+                        self._recovered_terminals.add(key)
+                    if task.result().execution_status not in ('running', 'queued'):
+                        self._schedule_signal.set()
                 self._jobs.pop(key, None)
             operation.add_done_callback(done)
 
@@ -278,8 +288,16 @@ class ProductHost:
                 if self.engine.state != Lifecycle.READY:
                     self.accepting = False
                     break
+                # Clear before the scan, not after: a commit racing with a scan
+                # must either appear in it or force another scan.
+                self._schedule_signal.clear()
                 await self._schedule()
-                await asyncio.sleep(.1)
+                if not self.accepting:
+                    break
+                try:
+                    await asyncio.wait_for(self._schedule_signal.wait(), self._reconcile_interval)
+                except TimeoutError:
+                    pass
         except BaseException as error:
             self.accepting = False
             if not isinstance(error, asyncio.CancelledError):
@@ -288,7 +306,8 @@ class ProductHost:
 
     async def cancel(self, task, project):
         return (await self._front_call(self.repo.tasks.request_cancel,
-            'cancel:' + content_hash(dict(task=task, project=project)), task, project, control=True)).result
+            'cancel:' + content_hash(dict(task=task, project=project)), task, project,
+            control=True, wake_scheduler=True)).result
 
     def _view(self, task, project):
         self.repo.tasks.get(task, project)
@@ -332,6 +351,7 @@ class ProductHost:
             return
         self.accepting = False
         self._front_phase = 'STOPPING'
+        self._schedule_signal.set()
         with self._owners_lock:
             self._close_owners.add(self)
         if self._closing is None or (self._closing.done() and not self._close_waiters):

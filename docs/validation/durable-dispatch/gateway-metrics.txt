@@ -1,0 +1,427 @@
+# TYPE modelgate_pool_queued gauge
+# TYPE modelgate_pool_capacity gauge
+# TYPE modelgate_pool_queue_peak gauge
+# TYPE modelgate_pool_threads gauge
+# TYPE modelgate_pool_active gauge
+# TYPE modelgate_pool_rejected_total counter
+# TYPE modelgate_pool_expired_total counter
+# TYPE modelgate_pool_started_total counter
+# TYPE modelgate_pool_wait_seconds histogram
+# TYPE modelgate_pool_execution_seconds histogram
+modelgate_pool_queued{pool="work"} 0
+modelgate_pool_capacity{pool="work"} 128
+modelgate_pool_queue_peak{pool="work"} 1
+modelgate_pool_threads{pool="work"} 4
+modelgate_pool_active{pool="work"} 0
+modelgate_pool_rejected_total{pool="work"} 0
+modelgate_pool_expired_total{pool="work"} 0
+modelgate_pool_started_total{pool="work"} 9
+modelgate_pool_wait_seconds_bucket{pool="work",le="0.0001"} 9
+modelgate_pool_wait_seconds_bucket{pool="work",le="0.0005"} 9
+modelgate_pool_wait_seconds_bucket{pool="work",le="0.001"} 9
+modelgate_pool_wait_seconds_bucket{pool="work",le="0.005"} 9
+modelgate_pool_wait_seconds_bucket{pool="work",le="0.01"} 9
+modelgate_pool_wait_seconds_bucket{pool="work",le="0.025"} 9
+modelgate_pool_wait_seconds_bucket{pool="work",le="0.05"} 9
+modelgate_pool_wait_seconds_bucket{pool="work",le="0.1"} 9
+modelgate_pool_wait_seconds_bucket{pool="work",le="0.25"} 9
+modelgate_pool_wait_seconds_bucket{pool="work",le="0.5"} 9
+modelgate_pool_wait_seconds_bucket{pool="work",le="1"} 9
+modelgate_pool_wait_seconds_bucket{pool="work",le="5"} 9
+modelgate_pool_wait_seconds_bucket{pool="work",le="+Inf"} 9
+modelgate_pool_wait_seconds_sum{pool="work"} 0.000234
+modelgate_pool_wait_seconds_count{pool="work"} 9
+modelgate_pool_execution_seconds_bucket{pool="work",le="0.0001"} 0
+modelgate_pool_execution_seconds_bucket{pool="work",le="0.0005"} 0
+modelgate_pool_execution_seconds_bucket{pool="work",le="0.001"} 7
+modelgate_pool_execution_seconds_bucket{pool="work",le="0.005"} 8
+modelgate_pool_execution_seconds_bucket{pool="work",le="0.01"} 8
+modelgate_pool_execution_seconds_bucket{pool="work",le="0.025"} 8
+modelgate_pool_execution_seconds_bucket{pool="work",le="0.05"} 8
+modelgate_pool_execution_seconds_bucket{pool="work",le="0.1"} 8
+modelgate_pool_execution_seconds_bucket{pool="work",le="0.25"} 8
+modelgate_pool_execution_seconds_bucket{pool="work",le="0.5"} 8
+modelgate_pool_execution_seconds_bucket{pool="work",le="1"} 8
+modelgate_pool_execution_seconds_bucket{pool="work",le="5"} 9
+modelgate_pool_execution_seconds_bucket{pool="work",le="+Inf"} 9
+modelgate_pool_execution_seconds_sum{pool="work"} 1.00766
+modelgate_pool_execution_seconds_count{pool="work"} 9
+modelgate_pool_queued{pool="control"} 0
+modelgate_pool_capacity{pool="control"} 32
+modelgate_pool_queue_peak{pool="control"} 1
+modelgate_pool_threads{pool="control"} 2
+modelgate_pool_active{pool="control"} 1
+modelgate_pool_rejected_total{pool="control"} 0
+modelgate_pool_expired_total{pool="control"} 0
+modelgate_pool_started_total{pool="control"} 2
+modelgate_pool_wait_seconds_bucket{pool="control",le="0.0001"} 2
+modelgate_pool_wait_seconds_bucket{pool="control",le="0.0005"} 2
+modelgate_pool_wait_seconds_bucket{pool="control",le="0.001"} 2
+modelgate_pool_wait_seconds_bucket{pool="control",le="0.005"} 2
+modelgate_pool_wait_seconds_bucket{pool="control",le="0.01"} 2
+modelgate_pool_wait_seconds_bucket{pool="control",le="0.025"} 2
+modelgate_pool_wait_seconds_bucket{pool="control",le="0.05"} 2
+modelgate_pool_wait_seconds_bucket{pool="control",le="0.1"} 2
+modelgate_pool_wait_seconds_bucket{pool="control",le="0.25"} 2
+modelgate_pool_wait_seconds_bucket{pool="control",le="0.5"} 2
+modelgate_pool_wait_seconds_bucket{pool="control",le="1"} 2
+modelgate_pool_wait_seconds_bucket{pool="control",le="5"} 2
+modelgate_pool_wait_seconds_bucket{pool="control",le="+Inf"} 2
+modelgate_pool_wait_seconds_sum{pool="control"} 5.8e-05
+modelgate_pool_wait_seconds_count{pool="control"} 2
+modelgate_pool_execution_seconds_bucket{pool="control",le="0.0001"} 1
+modelgate_pool_execution_seconds_bucket{pool="control",le="0.0005"} 1
+modelgate_pool_execution_seconds_bucket{pool="control",le="0.001"} 1
+modelgate_pool_execution_seconds_bucket{pool="control",le="0.005"} 1
+modelgate_pool_execution_seconds_bucket{pool="control",le="0.01"} 1
+modelgate_pool_execution_seconds_bucket{pool="control",le="0.025"} 1
+modelgate_pool_execution_seconds_bucket{pool="control",le="0.05"} 1
+modelgate_pool_execution_seconds_bucket{pool="control",le="0.1"} 1
+modelgate_pool_execution_seconds_bucket{pool="control",le="0.25"} 1
+modelgate_pool_execution_seconds_bucket{pool="control",le="0.5"} 1
+modelgate_pool_execution_seconds_bucket{pool="control",le="1"} 1
+modelgate_pool_execution_seconds_bucket{pool="control",le="5"} 1
+modelgate_pool_execution_seconds_bucket{pool="control",le="+Inf"} 1
+modelgate_pool_execution_seconds_sum{pool="control"} 5e-05
+modelgate_pool_execution_seconds_count{pool="control"} 1
+modelgate_pool_queued{pool="stream"} 0
+modelgate_pool_capacity{pool="stream"} 32
+modelgate_pool_queue_peak{pool="stream"} 0
+modelgate_pool_threads{pool="stream"} 4
+modelgate_pool_active{pool="stream"} 0
+modelgate_pool_rejected_total{pool="stream"} 0
+modelgate_pool_expired_total{pool="stream"} 0
+modelgate_pool_started_total{pool="stream"} 0
+modelgate_pool_wait_seconds_bucket{pool="stream",le="0.0001"} 0
+modelgate_pool_wait_seconds_bucket{pool="stream",le="0.0005"} 0
+modelgate_pool_wait_seconds_bucket{pool="stream",le="0.001"} 0
+modelgate_pool_wait_seconds_bucket{pool="stream",le="0.005"} 0
+modelgate_pool_wait_seconds_bucket{pool="stream",le="0.01"} 0
+modelgate_pool_wait_seconds_bucket{pool="stream",le="0.025"} 0
+modelgate_pool_wait_seconds_bucket{pool="stream",le="0.05"} 0
+modelgate_pool_wait_seconds_bucket{pool="stream",le="0.1"} 0
+modelgate_pool_wait_seconds_bucket{pool="stream",le="0.25"} 0
+modelgate_pool_wait_seconds_bucket{pool="stream",le="0.5"} 0
+modelgate_pool_wait_seconds_bucket{pool="stream",le="1"} 0
+modelgate_pool_wait_seconds_bucket{pool="stream",le="5"} 0
+modelgate_pool_wait_seconds_bucket{pool="stream",le="+Inf"} 0
+modelgate_pool_wait_seconds_sum{pool="stream"} 0
+modelgate_pool_wait_seconds_count{pool="stream"} 0
+modelgate_pool_execution_seconds_bucket{pool="stream",le="0.0001"} 0
+modelgate_pool_execution_seconds_bucket{pool="stream",le="0.0005"} 0
+modelgate_pool_execution_seconds_bucket{pool="stream",le="0.001"} 0
+modelgate_pool_execution_seconds_bucket{pool="stream",le="0.005"} 0
+modelgate_pool_execution_seconds_bucket{pool="stream",le="0.01"} 0
+modelgate_pool_execution_seconds_bucket{pool="stream",le="0.025"} 0
+modelgate_pool_execution_seconds_bucket{pool="stream",le="0.05"} 0
+modelgate_pool_execution_seconds_bucket{pool="stream",le="0.1"} 0
+modelgate_pool_execution_seconds_bucket{pool="stream",le="0.25"} 0
+modelgate_pool_execution_seconds_bucket{pool="stream",le="0.5"} 0
+modelgate_pool_execution_seconds_bucket{pool="stream",le="1"} 0
+modelgate_pool_execution_seconds_bucket{pool="stream",le="5"} 0
+modelgate_pool_execution_seconds_bucket{pool="stream",le="+Inf"} 0
+modelgate_pool_execution_seconds_sum{pool="stream"} 0
+modelgate_pool_execution_seconds_count{pool="stream"} 0
+modelgate_stream_async_active 0
+modelgate_stream_async_pauses_total 0
+# TYPE modelgate_mysql_batch_seconds histogram
+modelgate_mysql_batch_seconds_bucket{le="0.0001"} 0
+modelgate_mysql_batch_seconds_bucket{le="0.0005"} 0
+modelgate_mysql_batch_seconds_bucket{le="0.001"} 0
+modelgate_mysql_batch_seconds_bucket{le="0.005"} 0
+modelgate_mysql_batch_seconds_bucket{le="0.01"} 0
+modelgate_mysql_batch_seconds_bucket{le="0.025"} 0
+modelgate_mysql_batch_seconds_bucket{le="0.05"} 0
+modelgate_mysql_batch_seconds_bucket{le="0.1"} 0
+modelgate_mysql_batch_seconds_bucket{le="0.25"} 0
+modelgate_mysql_batch_seconds_bucket{le="0.5"} 0
+modelgate_mysql_batch_seconds_bucket{le="1"} 0
+modelgate_mysql_batch_seconds_bucket{le="5"} 0
+modelgate_mysql_batch_seconds_bucket{le="+Inf"} 0
+modelgate_mysql_batch_seconds_sum 0
+modelgate_mysql_batch_seconds_count 0
+# TYPE modelgate_requests_with_usage_total counter
+# TYPE modelgate_prompt_tokens_total counter
+# TYPE modelgate_completion_tokens_total counter
+# TYPE modelgate_usage_tokens_total counter
+# TYPE modelgate_requests_total counter
+# TYPE modelgate_requests_success_total counter
+# TYPE modelgate_requests_failed_total counter
+# TYPE modelgate_requests_limited_total counter
+# TYPE modelgate_requests_cancelled_total counter
+# TYPE modelgate_stream_total counter
+# TYPE modelgate_upstream_requests_total counter
+# TYPE modelgate_upstream_errors_total counter
+# TYPE modelgate_work_queue_rejected_total counter
+# TYPE modelgate_work_queue_expired_total counter
+# TYPE modelgate_audit_finalized_total counter
+# TYPE modelgate_auth_source_limited_total counter
+# TYPE modelgate_auth_source_overflow_total counter
+# TYPE modelgate_stream_admission_rejected_total counter
+# TYPE modelgate_active_requests gauge
+# TYPE modelgate_streaming_requests gauge
+# TYPE modelgate_work_queue_size gauge
+# TYPE modelgate_active_workers gauge
+# TYPE modelgate_send_pending_peak_bytes gauge
+# TYPE modelgate_upstream_health gauge
+# TYPE modelgate_circuit_breaker_state gauge
+# TYPE modelgate_stream_admission_inflight gauge
+# TYPE modelgate_stream_admission_limit gauge
+# TYPE modelgate_upstream_latency_seconds summary
+# TYPE modelgate_task_wait_latency_seconds summary
+# TYPE modelgate_redis_pool_wait_seconds summary
+# TYPE modelgate_redis_operation_seconds summary
+# TYPE modelgate_receive_to_process_seconds histogram
+modelgate_receive_to_process_seconds_bucket{le="0.0001"} 5
+modelgate_receive_to_process_seconds_bucket{le="0.0005"} 8
+modelgate_receive_to_process_seconds_bucket{le="0.001"} 9
+modelgate_receive_to_process_seconds_bucket{le="0.005"} 9
+modelgate_receive_to_process_seconds_bucket{le="0.01"} 9
+modelgate_receive_to_process_seconds_bucket{le="0.025"} 9
+modelgate_receive_to_process_seconds_bucket{le="0.05"} 9
+modelgate_receive_to_process_seconds_bucket{le="0.1"} 9
+modelgate_receive_to_process_seconds_bucket{le="0.25"} 9
+modelgate_receive_to_process_seconds_bucket{le="0.5"} 9
+modelgate_receive_to_process_seconds_bucket{le="1"} 9
+modelgate_receive_to_process_seconds_bucket{le="5"} 9
+modelgate_receive_to_process_seconds_bucket{le="+Inf"} 9
+modelgate_receive_to_process_seconds_sum 0.001439
+modelgate_receive_to_process_seconds_count 9
+# TYPE modelgate_quota_acquire_seconds histogram
+modelgate_quota_acquire_seconds_bucket{le="0.0001"} 9
+modelgate_quota_acquire_seconds_bucket{le="0.0005"} 9
+modelgate_quota_acquire_seconds_bucket{le="0.001"} 9
+modelgate_quota_acquire_seconds_bucket{le="0.005"} 9
+modelgate_quota_acquire_seconds_bucket{le="0.01"} 9
+modelgate_quota_acquire_seconds_bucket{le="0.025"} 9
+modelgate_quota_acquire_seconds_bucket{le="0.05"} 9
+modelgate_quota_acquire_seconds_bucket{le="0.1"} 9
+modelgate_quota_acquire_seconds_bucket{le="0.25"} 9
+modelgate_quota_acquire_seconds_bucket{le="0.5"} 9
+modelgate_quota_acquire_seconds_bucket{le="1"} 9
+modelgate_quota_acquire_seconds_bucket{le="5"} 9
+modelgate_quota_acquire_seconds_bucket{le="+Inf"} 9
+modelgate_quota_acquire_seconds_sum 4.4e-05
+modelgate_quota_acquire_seconds_count 9
+# TYPE modelgate_upstream_connect_seconds histogram
+modelgate_upstream_connect_seconds_bucket{le="0.0001"} 9
+modelgate_upstream_connect_seconds_bucket{le="0.0005"} 9
+modelgate_upstream_connect_seconds_bucket{le="0.001"} 9
+modelgate_upstream_connect_seconds_bucket{le="0.005"} 9
+modelgate_upstream_connect_seconds_bucket{le="0.01"} 9
+modelgate_upstream_connect_seconds_bucket{le="0.025"} 9
+modelgate_upstream_connect_seconds_bucket{le="0.05"} 9
+modelgate_upstream_connect_seconds_bucket{le="0.1"} 9
+modelgate_upstream_connect_seconds_bucket{le="0.25"} 9
+modelgate_upstream_connect_seconds_bucket{le="0.5"} 9
+modelgate_upstream_connect_seconds_bucket{le="1"} 9
+modelgate_upstream_connect_seconds_bucket{le="5"} 9
+modelgate_upstream_connect_seconds_bucket{le="+Inf"} 9
+modelgate_upstream_connect_seconds_sum 0.000624
+modelgate_upstream_connect_seconds_count 9
+# TYPE modelgate_upstream_first_byte_seconds histogram
+modelgate_upstream_first_byte_seconds_bucket{le="0.0001"} 0
+modelgate_upstream_first_byte_seconds_bucket{le="0.0005"} 7
+modelgate_upstream_first_byte_seconds_bucket{le="0.001"} 8
+modelgate_upstream_first_byte_seconds_bucket{le="0.005"} 8
+modelgate_upstream_first_byte_seconds_bucket{le="0.01"} 8
+modelgate_upstream_first_byte_seconds_bucket{le="0.025"} 8
+modelgate_upstream_first_byte_seconds_bucket{le="0.05"} 8
+modelgate_upstream_first_byte_seconds_bucket{le="0.1"} 8
+modelgate_upstream_first_byte_seconds_bucket{le="0.25"} 8
+modelgate_upstream_first_byte_seconds_bucket{le="0.5"} 8
+modelgate_upstream_first_byte_seconds_bucket{le="1"} 8
+modelgate_upstream_first_byte_seconds_bucket{le="5"} 8
+modelgate_upstream_first_byte_seconds_bucket{le="+Inf"} 8
+modelgate_upstream_first_byte_seconds_sum 0.003546
+modelgate_upstream_first_byte_seconds_count 8
+# TYPE modelgate_upstream_total_seconds histogram
+modelgate_upstream_total_seconds_bucket{le="0.0001"} 0
+modelgate_upstream_total_seconds_bucket{le="0.0005"} 7
+modelgate_upstream_total_seconds_bucket{le="0.001"} 8
+modelgate_upstream_total_seconds_bucket{le="0.005"} 8
+modelgate_upstream_total_seconds_bucket{le="0.01"} 8
+modelgate_upstream_total_seconds_bucket{le="0.025"} 8
+modelgate_upstream_total_seconds_bucket{le="0.05"} 8
+modelgate_upstream_total_seconds_bucket{le="0.1"} 8
+modelgate_upstream_total_seconds_bucket{le="0.25"} 8
+modelgate_upstream_total_seconds_bucket{le="0.5"} 8
+modelgate_upstream_total_seconds_bucket{le="1"} 8
+modelgate_upstream_total_seconds_bucket{le="5"} 9
+modelgate_upstream_total_seconds_bucket{le="+Inf"} 9
+modelgate_upstream_total_seconds_sum 1.00736
+modelgate_upstream_total_seconds_count 9
+# TYPE modelgate_upstream_first_body_seconds histogram
+modelgate_upstream_first_body_seconds_bucket{le="0.0001"} 0
+modelgate_upstream_first_body_seconds_bucket{le="0.0005"} 6
+modelgate_upstream_first_body_seconds_bucket{le="0.001"} 8
+modelgate_upstream_first_body_seconds_bucket{le="0.005"} 8
+modelgate_upstream_first_body_seconds_bucket{le="0.01"} 8
+modelgate_upstream_first_body_seconds_bucket{le="0.025"} 8
+modelgate_upstream_first_body_seconds_bucket{le="0.05"} 8
+modelgate_upstream_first_body_seconds_bucket{le="0.1"} 8
+modelgate_upstream_first_body_seconds_bucket{le="0.25"} 8
+modelgate_upstream_first_body_seconds_bucket{le="0.5"} 8
+modelgate_upstream_first_body_seconds_bucket{le="1"} 8
+modelgate_upstream_first_body_seconds_bucket{le="5"} 8
+modelgate_upstream_first_body_seconds_bucket{le="+Inf"} 8
+modelgate_upstream_first_body_seconds_sum 0.00375
+modelgate_upstream_first_body_seconds_count 8
+# TYPE modelgate_response_enqueue_seconds histogram
+modelgate_response_enqueue_seconds_bucket{le="0.0001"} 8
+modelgate_response_enqueue_seconds_bucket{le="0.0005"} 8
+modelgate_response_enqueue_seconds_bucket{le="0.001"} 8
+modelgate_response_enqueue_seconds_bucket{le="0.005"} 8
+modelgate_response_enqueue_seconds_bucket{le="0.01"} 8
+modelgate_response_enqueue_seconds_bucket{le="0.025"} 8
+modelgate_response_enqueue_seconds_bucket{le="0.05"} 8
+modelgate_response_enqueue_seconds_bucket{le="0.1"} 8
+modelgate_response_enqueue_seconds_bucket{le="0.25"} 8
+modelgate_response_enqueue_seconds_bucket{le="0.5"} 8
+modelgate_response_enqueue_seconds_bucket{le="1"} 8
+modelgate_response_enqueue_seconds_bucket{le="5"} 8
+modelgate_response_enqueue_seconds_bucket{le="+Inf"} 8
+modelgate_response_enqueue_seconds_sum 9.6e-05
+modelgate_response_enqueue_seconds_count 8
+# HELP modelgate_request_latency_seconds Quantiles over last 8192 finalized requests; lifetime sum/count.
+# TYPE modelgate_request_latency_seconds summary
+modelgate_request_latency_seconds_sum 1.00765
+modelgate_request_latency_seconds_count 9
+modelgate_requests_with_usage_total 8
+modelgate_prompt_tokens_total 32917
+modelgate_completion_tokens_total 998
+modelgate_usage_tokens_total 33915
+modelgate_requests_total 9
+modelgate_requests_success_total 8
+modelgate_requests_failed_total 0
+modelgate_requests_limited_total 0
+modelgate_requests_cancelled_total 1
+modelgate_active_requests 0
+modelgate_streaming_requests 0
+modelgate_stream_total 0
+modelgate_upstream_requests_total 9
+modelgate_upstream_errors_total 0
+modelgate_upstream_latency_seconds_sum 1.00533
+modelgate_work_queue_size 0
+modelgate_work_queue_rejected_total 0
+modelgate_active_workers 1
+modelgate_task_wait_latency_seconds_sum 0.000551
+modelgate_task_wait_latency_seconds_count 11
+modelgate_audit_finalized_total 9
+modelgate_upstream_latency_seconds_count 9
+modelgate_stream_admission_inflight 0
+modelgate_stream_admission_limit 0
+modelgate_stream_admission_rejected_total 0
+modelgate_send_pending_peak_bytes 1363
+modelgate_work_queue_expired_total 0
+modelgate_auth_source_limited_total 0
+modelgate_auth_source_overflow_total 0
+# TYPE modelgate_active_leases gauge
+modelgate_active_leases 0
+# TYPE modelgate_concurrency_limited_total counter
+modelgate_concurrency_limited_total 0
+# TYPE modelgate_distributed gauge
+modelgate_distributed 0
+# TYPE modelgate_lease_release_failed_total counter
+modelgate_lease_release_failed_total 0
+# TYPE modelgate_lease_renew_failed_total counter
+modelgate_lease_renew_failed_total 0
+# TYPE modelgate_lease_renew_skipped_total counter
+modelgate_lease_renew_skipped_total 0
+# TYPE modelgate_quota_state_errors_total counter
+modelgate_quota_state_errors_total 0
+# TYPE modelgate_redis_errors_total counter
+modelgate_redis_errors_total 0
+# TYPE modelgate_redis_operation_p50_seconds gauge
+modelgate_redis_operation_p50_seconds 0.0
+# TYPE modelgate_redis_operation_p95_seconds gauge
+modelgate_redis_operation_p95_seconds 0.0
+# TYPE modelgate_redis_operation_p99_seconds gauge
+modelgate_redis_operation_p99_seconds 0.0
+modelgate_redis_operation_seconds_count 0
+modelgate_redis_operation_seconds_sum 0.0
+# TYPE modelgate_redis_operations_total counter
+modelgate_redis_operations_total 0
+# TYPE modelgate_redis_pool_capacity gauge
+modelgate_redis_pool_capacity 4
+# TYPE modelgate_redis_pool_in_use gauge
+modelgate_redis_pool_in_use 0
+# TYPE modelgate_redis_pool_timeouts_total counter
+modelgate_redis_pool_timeouts_total 0
+# TYPE modelgate_redis_pool_wait_p50_seconds gauge
+modelgate_redis_pool_wait_p50_seconds 0.0
+# TYPE modelgate_redis_pool_wait_p95_seconds gauge
+modelgate_redis_pool_wait_p95_seconds 0.0
+# TYPE modelgate_redis_pool_wait_p99_seconds gauge
+modelgate_redis_pool_wait_p99_seconds 0.0
+modelgate_redis_pool_wait_seconds_count 0
+modelgate_redis_pool_wait_seconds_sum 0.0
+# TYPE modelgate_redis_reconnects_total counter
+modelgate_redis_reconnects_total 0
+# TYPE modelgate_rpm_burst gauge
+modelgate_rpm_burst 1
+# TYPE modelgate_rpm_limited_total counter
+modelgate_rpm_limited_total 0
+# TYPE modelgate_tpm_limited_total counter
+modelgate_tpm_limited_total 0
+# TYPE modelgate_audit_after_stop_total counter
+modelgate_audit_after_stop_total 0
+# TYPE modelgate_audit_dropped_total counter
+modelgate_audit_dropped_total 0
+# TYPE modelgate_audit_enqueued_total counter
+modelgate_audit_enqueued_total 0
+# TYPE modelgate_audit_generated_total counter
+modelgate_audit_generated_total 0
+# TYPE modelgate_audit_inflight gauge
+modelgate_audit_inflight 0
+# TYPE modelgate_audit_queue_capacity gauge
+modelgate_audit_queue_capacity 4096
+# TYPE modelgate_audit_queue_full_total counter
+modelgate_audit_queue_full_total 0
+# TYPE modelgate_audit_queue_peak gauge
+modelgate_audit_queue_peak 0
+# TYPE modelgate_audit_queue_size gauge
+modelgate_audit_queue_size 0
+# TYPE modelgate_audit_retry_dropped_total counter
+modelgate_audit_retry_dropped_total 0
+# TYPE modelgate_audit_shutdown_dropped_total counter
+modelgate_audit_shutdown_dropped_total 0
+# TYPE modelgate_audit_wal_append_dropped_total counter
+modelgate_audit_wal_append_dropped_total 0
+# TYPE modelgate_audit_write_failed_total counter
+modelgate_audit_write_failed_total 0
+# TYPE modelgate_audit_write_success_total counter
+modelgate_audit_write_success_total 0
+# TYPE modelgate_mysql_connection_errors_total counter
+modelgate_mysql_connection_errors_total 0
+# TYPE modelgate_wal_enabled gauge
+modelgate_wal_enabled 0
+# TYPE modelgate_config_authoritative_version gauge
+modelgate_config_authoritative_version 0
+# TYPE modelgate_config_propagation_delay_ms gauge
+modelgate_config_propagation_delay_ms 0
+# TYPE modelgate_config_propagation_p50_ms gauge
+modelgate_config_propagation_p50_ms 0
+# TYPE modelgate_config_propagation_p95_ms gauge
+modelgate_config_propagation_p95_ms 0
+# TYPE modelgate_config_propagation_p99_ms gauge
+modelgate_config_propagation_p99_ms 0
+# TYPE modelgate_config_sync_errors_total counter
+modelgate_config_sync_errors_total 0
+# TYPE modelgate_config_sync_last_attempt_ms gauge
+modelgate_config_sync_last_attempt_ms 0
+# TYPE modelgate_config_sync_last_success_ms gauge
+modelgate_config_sync_last_success_ms 0
+# TYPE modelgate_config_sync_stale gauge
+modelgate_config_sync_stale 0
+# TYPE modelgate_config_version gauge
+modelgate_config_version 1
+# TYPE modelgate_config_versions_behind gauge
+modelgate_config_versions_behind 0
+# TYPE modelgate_request_latency_window_samples gauge
+modelgate_request_latency_window_samples 9
+modelgate_request_latency_seconds{quantile="0.5"} 0.000685497
+modelgate_request_latency_seconds{quantile="0.95"} 0.00144629
+modelgate_request_latency_seconds{quantile="0.99"} 0.00144629
+modelgate_upstream_health{upstream="synthetic"} 0
+modelgate_circuit_breaker_state{upstream="synthetic"} 0

@@ -45,7 +45,6 @@ def main():
             task=conn.execute('SELECT task_id FROM tasks').fetchone()[0]
             count=conn.execute('SELECT COUNT(*) FROM runtime_results').fetchone()[0]
         fake=CapturedFake(clock,tuple(FakeStep(response=ModelResponse(t,Usage(100,100,0))) for t in spec['execution_texts'][count:]))
-        engine=RuntimeEngine(runtime,ModelGateway(runtime.budget,fake,profile,counter,clock))
         if phase.startswith(('generate_','submit_')):
             runtime.recover_owner('report-child-owner',task,'p',expected_version=runtime.tasks.get(task,'p').version)
             target='crash-generate' if phase.startswith('generate_') else 'crash-submit'
@@ -59,6 +58,7 @@ def main():
                 with db.read() as conn:candidate=conn.execute('SELECT candidate_id FROM final_report_candidates').fetchone()[0]
                 gate.submit(target,task,'p',candidate,expected_revision=3)
             raise RuntimeError('missing crash barrier')
+        engine=RuntimeEngine(runtime,ModelGateway(runtime.budget,fake,profile,counter,clock))
         async def hook(name,current):
             if name==phase:barrier(phase)
         engine._boundary_hook=hook

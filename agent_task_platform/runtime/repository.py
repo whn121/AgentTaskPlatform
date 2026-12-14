@@ -121,6 +121,22 @@ class RuntimeRepository:
             if inputs["profile_version"] != profile.version:
                 raise Conflict("task profile frozen")
             runtime_scope(inputs['prompt'])
+            slot = conn.execute("SELECT * FROM execution_slots WHERE owner_task_id=?", (task_id,)).fetchone()
+            if slot and slot['state'] == 'active' and slot['executor_epoch'] != self.db.epoch:
+                # submit can claim before the first Engine checkpoint. The database
+                # inode lock excludes a second live host. Only this proven pre-runtime
+                # phase may change owner here; attached work uses recover_owner.
+                checkpoint = conn.execute("SELECT phase,active_attempt_id FROM checkpoints "
+                    "WHERE task_id=? AND revision=?", (task_id, task['checkpoint_revision'])).fetchone()
+                if (checkpoint is None or checkpoint['phase'] != 'claimed' or checkpoint['active_attempt_id']
+                        or task['rounds_used'] != 0):
+                    raise InvalidState("RUNTIME_OWNER_RECOVERY_REQUIRED")
+                changed = conn.execute("UPDATE execution_slots SET executor_epoch=?,slot_version=slot_version+1 "
+                    "WHERE slot_id=? AND owner_task_id=? AND state='active' AND executor_epoch=? AND slot_version=?",
+                    (self.db.epoch, slot['slot_id'], task_id, slot['executor_epoch'], slot['slot_version']))
+                if changed.rowcount != 1:
+                    raise Conflict("pre-runtime slot owner changed")
+                event(self.db, conn, task_id, "runtime_claim_recovered")
             now = self.db.clock.now()
             ref = content_hash({"task": task_id, "config": body_hash})
             conn.execute("INSERT INTO runtime_configs VALUES(?,?,?,?,?,?,?,?)",

@@ -93,10 +93,18 @@ class FinalReportCrashTests(unittest.TestCase):
             with self.subTest(phase=phase,repeat=repeat),TemporaryDirectory() as root:
                 c=ReportControl(root);task=c.task
                 c.export(Path(root)/'loop-registry.json')
-                if direct:
-                    asyncio.run(c.run())
-                    if stage:c.generate()
-                asyncio.run(c.close_loop())
+                async def prepare():
+                    try:
+                        if direct:
+                            await c.run()
+                        if stage:
+                            # The crash child tests the standalone repository, not an
+                            # unowned write while the runtime still owns the database.
+                            await c.engine.shutdown()
+                            c.generate()
+                    finally:
+                        await c.close_loop()
+                asyncio.run(prepare())
                 self.kill_at(root,phase)
                 with Database(Path(root)/'investigation.db',clock=ManualClock()) as db:
                     runtime=RuntimeRepository(db);cp=runtime.snapshot(task,'p')['checkpoint']

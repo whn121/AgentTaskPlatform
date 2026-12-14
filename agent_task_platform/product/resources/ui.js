@@ -46,13 +46,41 @@
     $('overview-model').replaceChildren(pairs({'配置模型':info.model.name,'验证状态':info.model.status,'真实能力':'未验证','运行模式':h.mode}));
     $('system').replaceChildren(pairs({'服务就绪':h.ready,'运行状态':h.runtime,'错误代码':h.error,'运行模式':h.mode,'只读调查':h.read_only,'费用':h.cost,'配置模型':info.model.name,'模型验收':'未验证','已导入快照':info.snapshots.length}),node('h3','数据源连接'),node('pre',json(info.sources)),node('h3','已导入快照及来源身份'),node('pre',json(info.snapshots)));
   }
+  function attemptTable(rows, outcomeField) {
+    if (!rows.length) return node('p','尚无记录');
+    const container=node('div',undefined,'table-scroll'), table=node('table'), head=node('tr');
+    for (const label of ['尝试','动作','派发状态','结果','耗时（毫秒）','错误','清理状态']) head.append(node('th',label));
+    table.createTHead().append(head);
+    const body=table.createTBody();
+    for (const row of rows) {
+      const copy=body.insertRow();
+      const elapsed=row.started_at!=null&&row.finished_at!=null?Math.round((row.finished_at-row.started_at)/1000):null;
+      for (const value of [row.attempt_no,row.action_id,row.dispatch_state,row[outcomeField],elapsed,row.error_code,row.cleanup_state])
+        copy.insertCell().textContent=value??'—';
+    }
+    container.append(table); return container;
+  }
   function renderTask() {
     const v=state.view; if(!v){['task-summary','progress','evidence','analysis'].forEach(id=>empty(id,'请先从调查历史选择任务，或提交新故障'));$('report').textContent='尚未选择任务';$('cancel').disabled=true;return;}
     $('selected-task').textContent='任务 '+v.task_id;
     const elapsed=Math.max(0,((v.finished_at??Date.now()*1000)-v.accepted_at)/1000000).toFixed(1);
     $('task-summary').replaceChildren(status(v.execution_status),pairs({'调查结论':outcome(v.investigation_outcome),'任务 ID':v.task_id,'服务':v.incident_scope?.service,'环境':v.incident_scope?.environment,'时间窗口（微秒 UTC）':json(v.incident_scope?.time_window),'开始时间':date(v.accepted_at),'耗时（秒）':elapsed,'错误代码':v.error_code}));
     $('cancel').disabled=!['queued','running'].includes(v.execution_status);
-    const events=v.events||[]; $('progress').replaceChildren(pairs({'当前记录':events.at(-1)?.event_type,'已记录事件':events.length,'工具尝试':v.tools.length,'模型尝试':v.models.length}),node('h3','工具执行'),node('pre',json(v.tools)),node('h3','审计事件（按后端顺序）'),node('pre',json(events)));
+    const events=v.events||[];
+    const progress=$('progress');
+    progress.replaceChildren(pairs({'当前记录':events.at(-1)?.event_type,'已记录事件':events.length,
+      '工具尝试':v.tools.length,'模型尝试':v.models.length}));
+    if ([...v.models,...v.tools].some(a=>a.dispatch_state==='unknown')) {
+      progress.append(node('p','至少一次外部调用的结果无法确认。未确认不等于未执行，不能据此手动重试。','error'));
+    }
+    progress.append(node('h3','工具尝试'),attemptTable(v.tools,'execution_state'),
+      node('h3','模型尝试'),attemptTable(v.models,'completion_state'),node('h3','预算结算'));
+    if (!v.budget.length) progress.append(node('p','尚无已记录预算'));
+    for (const balance of v.budget) progress.append(pairs({'资源':balance.resource,'上限':balance.limit_amount,
+      '已结算':balance.settled_amount,'未结预留':balance.outstanding_reserved,'超限':balance.breached}));
+    const detail=node('details');
+    detail.append(node('summary','查看审计事件（按后端顺序）'),node('pre',json(events)));
+    progress.append(detail);
     renderEvidence(); const body=v.report?.body?.body;
     if(!body){empty('analysis','尚无通过后端校验的报告；当前结论未知');}else{
       const area=$('analysis');area.replaceChildren(status(body.outcome==='insufficient_evidence'?'UNKNOWN':'来源回放支持'));

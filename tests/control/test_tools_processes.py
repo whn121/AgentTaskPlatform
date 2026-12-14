@@ -224,9 +224,14 @@ class ToolProcessTests(unittest.IsolatedAsyncioTestCase):
                         elapsed=time.monotonic()-deadline
                 c=ToolControl(root,clock=SystemClock(),hook=hook)
                 try:
+                    started=c.clock.now()
                     with probe_launch('hang',first_only=True):
                         result=await asyncio.wait_for(c.run(),15)
-                    self.assertEqual(result.execution_status,'completed')
+                    stopped=c.clock.now()
+                    skew=(stopped.utc_us-started.utc_us)-(stopped.monotonic_us-started.monotonic_us)
+                    error=c.scalar('SELECT error_code FROM tasks')
+                    self.assertEqual(result.execution_status,'completed',
+                                     f'terminal_error={error!r}, clock_delta_us={skew}, timeout_lateness_s={elapsed}')
                     self.assertEqual(c.scalar("SELECT COUNT(*) FROM tool_attempts WHERE error_code='TOOL_TIMEOUT'"),1)
                     self.assertGreaterEqual(elapsed,0)
                     self.assertLessEqual(elapsed,2)

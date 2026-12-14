@@ -85,6 +85,9 @@ class SyntheticPeer:
                         usage=dict(prompt_tokens=UTF8UpperCounter().count_input(model_input),
                             completion_tokens=(len(response.text.encode())+3)//4,
                             prompt_tokens_details=dict(cached_tokens=0)))
+                    value['usage']['total_tokens'] = value['usage']['prompt_tokens'] + value['usage']['completion_tokens']
+                elif method == 'GET' and path == '/v1/models':
+                    value = dict(data=[dict(id='synthetic-local-check')])
                 elif path == '/api/v1/query_range':
                     value = dict(status='success', data=dict(resultType='matrix', result=[dict(
                         metric={'__name__': 'errors', 'service': 'sample', 'instance': 'local'}, values=[[now//1_000_000, '1']])]))

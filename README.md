@@ -4,6 +4,10 @@
 
 当前为**待独立审查和真实环境验收的产品候选版本**。不自动修改生产环境，不执行修复命令。真实模型、数据源、Linux 进程隔离和部署尚未验收；离线参考策略成绩不能代表真实 LLM 能力。
 
+**后端验收入口：** [并发幂等、项目范围、SQLite 重开](docs/TASK_INTAKE_CONTRACT.md)。本项目管调查任务的状态、恢复和证据；模型 API 网关的路由、配额和流式传输不在此项目重建。
+
+**故障恢复验收：** [真实 SIGKILL 的四个恢复窗口，以及与 ModelGate 的本地 HTTP 联调](docs/DURABLE_DISPATCH.md)。
+
 - 产品入口：`python -m agent_task_platform.product` / 安装后的 `atp`。
 - 接口：事件提交、任务历史/状态、模型/工具记录、证据链、报告、取消、健康状态。
 - 模型：配置化 OpenAI 兼容 Provider，密钥仅从指定环境变量读取。
@@ -11,7 +15,7 @@
 - Runtime：SQLite 检查点、幂等、容量、取消、deadline、有限重试、恢复和 UNKNOWN 保守门禁。
 - 离线评测：10 种可执行本地故障机制，各有完整/缺证据版本，明确模拟模型与 OS 边界。
 
-唯一最终交付报告见 **[FINAL_QUALITY.md](FINAL_QUALITY.md)**。
+本轮复验及未通过项见 **[升级复验](docs/RELEASE_VALIDATION.md)**；历史交付见 [FINAL_QUALITY.md](FINAL_QUALITY.md)。
 
 完整安装、配置、使用、数据源、升级、回滚、备份恢复和验收限制见 **[产品交付说明](docs/PRODUCT_DELIVERY.md)**。
 
@@ -49,3 +53,7 @@ Memory、留出评测和真实因果实验规划；本版不能据这些文档�
 本轮新增浏览器工作台：启动产品后访问 `http://127.0.0.1:8000/ui`。
 完整操作见 [UI_GUIDE.md](UI_GUIDE.md)，真实环境阻断及执行步骤见 [EXTERNAL_ACCEPTANCE.md](EXTERNAL_ACCEPTANCE.md)。
 UI 通过现有认证 API 完成提交、调查、证据、根因、报告、历史和取消；真实能力验收状态保持独立。
+
+## 本机真实模型试跑
+
+可独立直连本机 llama.cpp，不需要 ModelGate。`python -m agent_task_platform.evaluation.local_model --endpoint http://127.0.0.1:8081/v1 --model <模型别名> --output /tmp/new-atp-model-run` 启动临时产品进程、提交明确标注的生成案例，并保留任务和失败证据。需要本机服务、Python 依赖与模型文件；生成案例不是生产数据，真实响应不等于完成调查。实际结果和复现参数见 [升级复验](docs/RELEASE_VALIDATION.md)。
