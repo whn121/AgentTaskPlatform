@@ -14,3 +14,12 @@ run,mode,case,execution,outcome,error,elapsed_s,models,tools,evidence,input_toke
 worktree,structured,full,completed,root_cause_supported,,12.151,3,2,2,2424,625,True
 worktree,structured,missing,completed,insufficient_evidence,,7.926,3,1,1,2247,387,True
 worktree,structured,counter,completed,insufficient_evidence,,9.745,3,2,2,2471,493,True
+matrix-1,structured,http503-full,completed,root_cause_supported,,12.413,3,2,2,2487,641,True
+matrix-1,structured,http503-missing,completed,insufficient_evidence,,7.758,3,1,1,2224,376,True
+matrix-1,structured,http503-counter,completed,insufficient_evidence,,9.163,3,2,2,2494,453,True
+matrix-1,structured,refused-full,completed,root_cause_supported,,12.882,3,2,2,2440,653,True
+matrix-1,structured,refused-missing,completed,insufficient_evidence,,8.115,3,1,1,2243,384,True
+matrix-1,structured,refused-counter,completed,insufficient_evidence,,9.525,3,2,2,2457,471,True
+matrix-1,structured,timeout-full,completed,root_cause_supported,,12.426,3,2,2,2472,620,True
+matrix-1,structured,timeout-missing,completed,insufficient_evidence,,7.876,3,1,1,2231,371,True
+matrix-1,structured,timeout-counter,completed,insufficient_evidence,,9.226,3,2,2,2428,447,True
