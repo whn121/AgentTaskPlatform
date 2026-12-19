@@ -66,6 +66,7 @@ class ModelInput:
     max_output_bytes: int = 8192
     # Optional stricter absolute UTC deadline. It is included in invocation identity.
     deadline_at_us: int | None = None
+    decision_schema: str | None = None
 
     def __post_init__(self):
         if not isinstance(self.messages, tuple) or not self.messages or not all(isinstance(m, Message) for m in self.messages):
@@ -76,12 +77,17 @@ class ModelInput:
             raise InvalidInput("M1 single output ceiling exceeded")
         if self.deadline_at_us is not None:
             integer(self.deadline_at_us, "deadline_at_us")
+        if self.decision_schema not in (None, 'diagnostic-plan', 'diagnostic-act-or-report', 'diagnostic-report'):
+            raise InvalidInput('unsupported decision schema')
         canonical_json(self.payload())
 
     def payload(self) -> dict:
-        return {"messages": [asdict(m) for m in self.messages],
+        payload = {"messages": [asdict(m) for m in self.messages],
                 "max_output_tokens": self.max_output_tokens, "max_output_bytes": self.max_output_bytes,
                 "deadline_at_us": self.deadline_at_us}
+        if self.decision_schema is not None:
+            payload["decision_schema"] = self.decision_schema
+        return payload
 
 
 @dataclass(frozen=True)

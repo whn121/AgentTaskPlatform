@@ -301,6 +301,12 @@ class RuntimeRepository:
             has_plan = bool(conn.execute("SELECT 1 FROM plans WHERE task_id=?", (task_id,)).fetchone())
             scope = json.loads(conn.execute("SELECT input_json FROM task_inputs WHERE task_id=?", (task_id,)).fetchone()[0])["prompt"]
             tools_enabled = frozen['tools'] != 'disabled'
+            diagnostic = frozen.get('diagnostic_protocol') == 'diagnostic-replay-v1'
+            numbers = None
+            if diagnostic and tools_enabled and not call.failure:
+                from ..diagnostics.report_numbers import bound_report_numbers
+                request = conn.execute('SELECT request_json FROM runtime_invocations WHERE attempt_id=?', (attempt_id,)).fetchone()
+                numbers = bound_report_numbers(conn, task_id, att['context_version'], json.loads(request[0]))
         if execution:
             from ..investigation.execution_repository import InvestigationExecutionRepository
             return InvestigationExecutionRepository(self.db).accept(command_id,attempt_id,project_id,expected_version=expected_version,reject_syntax=reject_syntax)
@@ -313,7 +319,7 @@ class RuntimeRepository:
         else:
             try:
                 decision = validate_decision(call.response.text, has_plan=has_plan, scope=scope, tool_enabled=tools_enabled,
-                    diagnostic=frozen.get('diagnostic_protocol') == 'diagnostic-replay-v1')
+                    diagnostic=diagnostic, report_numbers=numbers)
                 if investigation_enabled and decision.kind == 'report':
                     raise InvalidState('INVESTIGATION_REPORT_NOT_ENABLED')
             except DecisionError as exc:
@@ -422,7 +428,7 @@ class RuntimeRepository:
             inp = json.loads(conn.execute('SELECT input_json FROM task_inputs WHERE task_id=?', (task_id,)).fetchone()[0])
             attached = bool(conn.execute('SELECT 1 FROM runtime_configs WHERE task_id=?', (task_id,)).fetchone())
             cp = load_checkpoint(conn, task_id).payload if attached else None
-            plan = conn.execute('SELECT body_json FROM plans WHERE task_id=? ORDER BY plan_version DESC LIMIT 1', (task_id,)).fetchone()
+            plan = conn.execute('SELECT body_json,plan_version FROM plans WHERE task_id=? ORDER BY plan_version DESC LIMIT 1', (task_id,)).fetchone()
             extra = {}
             if inp['snapshot_refs']:
                 from ..tools.state import visibility
@@ -431,6 +437,7 @@ class RuntimeRepository:
                     source = conn.execute('SELECT manifest_json FROM snapshots WHERE snapshot_id=? AND project_id=?',
                         (inp['snapshot_refs'][0], project_id)).fetchone()
                     extra['authorized_sources'] = json.loads(source[0])['files']
+                    extra['plan_version'] = plan['plan_version'] if plan else None
                 extra['completed_steps'] = [r[0] for r in conn.execute('SELECT step_label FROM tool_batches b WHERE b.task_id=? '
                     "AND NOT EXISTS(SELECT 1 FROM tool_actions a WHERE a.decision_id=b.decision_id AND a.state!='completed') ORDER BY b.plan_version,b.step_label", (task_id,))]
             return dict(task=task, input=inp, checkpoint=cp, plan=json.loads(plan[0]) if plan else None, **extra)

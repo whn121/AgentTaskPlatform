@@ -21,4 +21,5 @@ include = ["agent_task_platform*"]
 
 [tool.setuptools.data-files]
 "share/agent-task-platform" = ["README.md", "FINAL_QUALITY.md", "UI_GUIDE.md", "EXTERNAL_ACCEPTANCE.md", "CHANGELOG.md"]
-"share/agent-task-platform/docs" = ["docs/PRD.md", "docs/first_case.md", "docs/PRODUCT_DELIVERY.md", "docs/ARCHITECTURE.md", "docs/RUNTIME_DESIGN.md", "docs/EXTERNAL_ACCEPTANCE.md", "docs/TASK_INTAKE_CONTRACT.md", "docs/DURABLE_DISPATCH.md", "docs/RELEASE_VALIDATION.md"]
+"share/agent-task-platform/docs" = ["docs/PRD.md", "docs/first_case.md", "docs/PRODUCT_DELIVERY.md", "docs/ARCHITECTURE.md", "docs/RUNTIME_DESIGN.md", "docs/EXTERNAL_ACCEPTANCE.md", "docs/TASK_INTAKE_CONTRACT.md", "docs/DURABLE_DISPATCH.md", "docs/RELEASE_VALIDATION.md", "docs/LOCAL_REPLAY.md"]
+"share/agent-task-platform/docs/validation" = ["docs/validation/local-replay.csv"]

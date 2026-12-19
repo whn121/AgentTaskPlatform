@@ -1,6 +1,8 @@
 import asyncio
+from dataclasses import replace
 import json
 import time
+import sys
 import unittest
 from unittest.mock import AsyncMock, patch
 
@@ -28,7 +30,97 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.usage.input_tokens, 12)
         self.assertEqual(response.usage.output_tokens, 2)
         self.transport.request.assert_awaited_once()
+        self.assertEqual(json.loads(self.transport.request.await_args.kwargs['body'])['response_format'],
+                         {'type': 'json_object'})
         self.assertNotIn('offline-secret', repr(self.adapter.config))
+
+    async def test_opt_in_diagnostic_shape_survives_request_restore(self):
+        from agent_task_platform.runtime.context import correction_input, restore_input
+        from agent_task_platform.tools.context import build_tool_input
+        plan = {'body': {'steps': [{'label': 'inspect'}]}}
+        original = build_tool_input('incident', plan, 'snapshot', [], [], diagnostic=True,
+            sources={'logs/example.jsonl': {'kind': 'log'}}, plan_version=2, structured=True)
+        corrected = restore_input(correction_input(original, '{').payload())
+        self.assertEqual(corrected.decision_schema, 'diagnostic-act-or-report')
+        self.assertEqual(json.loads(corrected.messages[1].content)['plan_version'], 2)
+        self.transport.request.return_value = Response(200, {}, b'{"choices":[{"message":{"content":"{}"}}]}')
+        await self.adapter.complete(replace(self.request, input=corrected), self.cancel)
+        payload = json.loads(self.transport.request.await_args.kwargs['body'])
+        constraint = payload['response_format']
+        self.assertEqual(constraint['type'], 'json_schema')
+        act, report = constraint['json_schema']['schema']['oneOf']
+        actions = act['properties']['body']['properties']['actions']['items']['anyOf']
+        self.assertEqual({action['properties']['tool_name']['const'] for action in actions}, {'query_logs'})
+        for action in actions:
+            self.assertEqual(action['properties']['args']['properties']['source'], {'enum': ['logs/example.jsonl']})
+        self.assertEqual(report['properties']['type']['const'], 'report')
+
+    async def test_scope_is_bound_and_numbered_references_are_task_local(self):
+        from uuid import uuid4
+        from agent_task_platform.tools.context import build_tool_input
+        from agent_task_platform.runtime.decisions import validate_decision, DecisionError
+        from agent_task_platform.diagnostics.report_numbers import report_numbers
+        scope = 'The service returned 503. Check the incident window.'
+        plan = {'body': {'steps': [{'label': 'read'}]}}
+        task = str(uuid4())
+        evidence = [dict(evidence_id='b'*64, content='exact excerpt', path='log', start_line=1,
+                         end_line=1, source_kind='log')]
+        prompt = build_tool_input(scope, plan, 'snap', evidence, ['read'], diagnostic=True,
+                                  structured=True, task_id=task)
+        self.transport.request.return_value = Response(200, {}, b'{"choices":[{"message":{"content":"{}"}}]}')
+        await self.adapter.complete(replace(self.request, input=prompt), self.cancel)
+        payload = json.loads(self.transport.request.await_args.kwargs['body'])
+        schema = payload['response_format']['json_schema']['schema']['properties']['body']['properties']
+        self.assertEqual(schema['supported_root_causes'], {'const': []})
+        self.assertEqual(schema['scope'], {'const': scope})
+        mapping = report_numbers(task, evidence)
+        number = next(iter(mapping))
+        ref_schema = schema['observed_facts']['items']['properties']['evidence_refs']
+        self.assertEqual(ref_schema['items'], {'enum': [number]})
+        body = dict(scope=scope, outcome='insufficient_evidence', observed_facts=[dict(claim_id='f',
+                    evidence_refs=[number])], hypotheses=[], supported_root_causes=[], missing_evidence=['replay'],
+                    recommendations=[], limitations=['local'])
+        text = json.dumps(dict(schema_version=1, type='report', body=body))
+        def validate(numbers, expected=scope):
+            return validate_decision(text, scope=expected, has_plan=True, diagnostic=True,
+                                     tool_enabled=True, report_numbers=numbers)
+        fact = validate(mapping).payload['body']['observed_facts'][0]
+        self.assertEqual(fact, dict(claim_id='f', text='exact excerpt', evidence_refs=['b'*64]))
+        other_record = dict(evidence_id='a'*64, content='failed verification', replay_check='failed')
+        with self.assertRaises(DecisionError):
+            validate({**mapping, 'second': other_record})
+        for other in ({}, report_numbers(str(uuid4()), evidence)):
+            with self.assertRaises(DecisionError):
+                validate(other)
+        with self.assertRaises(DecisionError):
+            validate(mapping, scope.split('.')[0])
+
+    async def test_verification_references_exclude_failed_and_out_of_scope_records(self):
+        from uuid import uuid4
+        from agent_task_platform.tools.context import build_tool_input
+        incident = dict(service='api', sources=['probe'], time_window=[1, 10])
+        replay = dict(service='api', timestamp_us=2, source='probe', kind='verification', cause_id='cause',
+                      experiment_id='probe', changed_variable='setting', method='paired_controlled_replay',
+                      other_fields_equal=True, origin='local_simulation', trials=10, baseline_failures=8,
+                      intervention_failures=0, control_failures=8)
+        inputs = [replay, dict(replay, intervention_failures=1), dict(replay, service='other')]
+        evidence = [dict(evidence_id=str(i)*64, content=json.dumps(item), path='replay', start_line=i,
+                         end_line=i, source_kind='experiment') for i, item in enumerate(inputs, 1)]
+        prompt = build_tool_input('incident', {'body': {'steps': [{'label':'read'}]}}, 'snap', evidence,
+                                  ['read'], diagnostic=True, structured=True, task_id=str(uuid4()),
+                                  incident_scope=incident)
+        views = json.loads(prompt.messages[1].content)['evidence']
+        self.assertEqual([e.get('replay_check') for e in views], ['passed', 'failed', None])
+        self.transport.request.return_value = Response(200, {}, b'{"choices":[{"message":{"content":"{}"}}]}')
+        await self.adapter.complete(replace(self.request, input=prompt), self.cancel)
+        payload = json.loads(self.transport.request.await_args.kwargs['body'])
+        yes, no = payload['response_format']['json_schema']['schema']['properties']['body']['oneOf']
+        roots = yes['properties']['supported_root_causes']
+        self.assertEqual(roots['minItems'], 1)
+        refs = roots['items']['properties']['verification_refs']
+        self.assertEqual(refs['items']['enum'], [views[0]['evidence_number']])
+        self.assertEqual(no['properties']['outcome'], {'const': 'insufficient_evidence'})
+        self.assertEqual(no['properties']['supported_root_causes'], {'const': []})
 
     async def test_missing_usage_is_unknown(self):
         self.transport.request.return_value = Response(200, {}, b'{"choices":[{"message":{"content":"{}"},"finish_reason":"stop"}]}')
@@ -84,6 +176,32 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
             await operation
         self.assertTrue(ended.is_set())
         self.transport.request.assert_awaited_once()
+
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux loopback TCP semantics')
+    async def test_cancelled_inference_signals_reset_not_write_half_close(self):
+        import socket
+        loop = asyncio.get_running_loop()
+        with socket.socket() as listener:
+            listener.bind(('127.0.0.1', 0))
+            listener.listen(1)
+            listener.setblocking(False)
+            address = listener.getsockname()
+            endpoint = PreparedHTTP(f'http://127.0.0.1:{address[1]}/v1')
+            endpoint.addresses = ((socket.AF_INET, socket.SOCK_STREAM, 6, '', address),)
+            async with asyncio.timeout(3), asyncio.TaskGroup() as group:
+                request = group.create_task(endpoint.request('POST', '/chat/completions', body=b'{}'))
+                peer, _ = await loop.sock_accept(listener)
+                with peer:
+                    data = b''
+                    while not data.endswith(b'\r\n\r\n{}'):
+                        chunk = await loop.sock_recv(peer, 4096)
+                        self.assertTrue(chunk)
+                        data += chunk
+                    request.cancel()
+                    with self.assertRaises(asyncio.CancelledError):
+                        await request
+                    with self.assertRaises(ConnectionResetError):
+                        await loop.sock_recv(peer, 1)
 
     async def test_unprepared_endpoint_refuses_without_socket_or_thread(self):
         endpoint = PreparedHTTP('http://127.0.0.1:9/v1')

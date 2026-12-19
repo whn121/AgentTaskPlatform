@@ -8,6 +8,8 @@ from dataclasses import dataclass
 import ipaddress
 import socket
 import ssl
+import struct
+import sys
 import re
 from urllib.parse import urlsplit
 
@@ -183,6 +185,21 @@ class PreparedHTTP:
                             raise HTTPFailure('HTTP response limit exceeded')
                     raw = b''.join(chunks)
                 return Response(status, response_headers, raw)
+        except asyncio.CancelledError:
+            # A FIN can mean a client still expects the reply after SHUT_WR.
+            # For a cancelled Linux loopback inference, signal an abort instead.
+            # This is not proof the remote operation never ran.
+            if (writer is not None and not self.tls and sys.platform.startswith('linux') and
+                    method == 'POST' and path == '/chat/completions'):
+                stream = writer.get_extra_info('socket')
+                if stream is not None:
+                    try:
+                        stream.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack('ii', 1, 0))
+                    except OSError:
+                        pass  # Peer already closed or the socket option isn't available.
+                    else:
+                        writer.transport.abort()
+            raise
         except (ValueError, UnicodeError, OSError, asyncio.IncompleteReadError) as exc:
             raise HTTPFailure('HTTP exchange failed') from None
         finally:

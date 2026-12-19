@@ -22,9 +22,10 @@ def correction_input(original, text):
         'syntax_error': 'JSON_DECODE_ERROR'})), Message('system',
         'The preceding proposal is syntactically invalid JSON. Correct syntax once; '
         f'preserve scope and capability restrictions. Return only one {protocol} JSON object.')),
-        original.max_output_tokens, original.max_output_bytes, original.deadline_at_us)
+        original.max_output_tokens, original.max_output_bytes, original.deadline_at_us, original.decision_schema)
 
 
 def restore_input(payload):
     return ModelInput(tuple(Message(**m) for m in payload['messages']),
-                      payload['max_output_tokens'], payload['max_output_bytes'], payload['deadline_at_us'])
+                      payload['max_output_tokens'], payload['max_output_bytes'], payload['deadline_at_us'],
+                      payload.get('decision_schema'))

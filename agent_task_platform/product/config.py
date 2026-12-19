@@ -123,10 +123,11 @@ class ProductConfig:
         if not 1 <= len(sources) <= 100:
             raise InvalidInput('configure 1 to 100 explicit snapshots')
         model = obj['provider']
-        if type(model) is not dict or set(model) - {'base_url', 'model', 'api_key_env', 'timeout'}:
+        if type(model) is not dict or set(model) - {'base_url', 'model', 'api_key_env', 'timeout', 'structured_diagnostic'}:
             raise InvalidInput('provider credentials must use an environment variable')
         provider = ProviderConfig(model['base_url'], model['model'],
-            os.environ.get(model.get('api_key_env', 'ATP_MODEL_API_KEY'), ''), model.get('timeout', 30))
+            os.environ.get(model.get('api_key_env', 'ATP_MODEL_API_KEY'), ''), model.get('timeout', 30),
+            model.get('structured_diagnostic', False))
         token = os.environ.get(obj.get('api_token_env', 'ATP_API_TOKEN'), '')
         if len(token) < 24 or not token.isascii() or any(ord(c) < 33 or ord(c) > 126 for c in token):
             raise InvalidInput('configure a printable ASCII API token of at least 24 characters')

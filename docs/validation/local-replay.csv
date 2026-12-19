@@ -1,0 +1,16 @@
+run,mode,case,execution,outcome,error,elapsed_s,models,tools,evidence,input_tokens,output_tokens,matches
+1,baseline,full,failed,not_concluded,INVALID_DECISION,5.018,1,0,0,760,310,False
+1,baseline,missing,failed,not_concluded,INVALID_DECISION,4.931,1,0,0,750,305,False
+1,baseline,counter,failed,not_concluded,INVALID_DECISION,5.119,1,0,0,752,317,False
+1,structured,full,completed,root_cause_supported,,12.234,3,2,2,2458,636,True
+1,structured,missing,completed,insufficient_evidence,,7.764,3,1,1,2248,372,True
+1,structured,counter,completed,insufficient_evidence,,9.039,3,2,2,2433,444,True
+2,structured,full,completed,root_cause_supported,,12.195,3,2,2,2436,626,True
+2,structured,missing,completed,insufficient_evidence,,7.796,3,1,1,2205,387,True
+2,structured,counter,completed,insufficient_evidence,,9.266,3,2,2,2441,470,True
+3,structured,full,completed,root_cause_supported,,12.738,3,2,2,2476,658,True
+3,structured,missing,completed,insufficient_evidence,,8.091,3,1,1,2233,386,True
+3,structured,counter,completed,insufficient_evidence,,9.187,3,2,2,2423,449,True
+worktree,structured,full,completed,root_cause_supported,,12.151,3,2,2,2424,625,True
+worktree,structured,missing,completed,insufficient_evidence,,7.926,3,1,1,2247,387,True
+worktree,structured,counter,completed,insufficient_evidence,,9.745,3,2,2,2471,493,True

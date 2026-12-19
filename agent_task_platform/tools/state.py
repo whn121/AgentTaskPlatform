@@ -77,14 +77,15 @@ def bind_visibility(conn, task, version, request):
         return
     # Exactly the immutable excerpts included in THIS serialized request. Merely
     # knowing an evidence ID never establishes acquisition or model visibility.
-    from .context import parse_views, diagnostic_views
+    from .context import parse_views, diagnostic_views, numbered_views
+    from ..diagnostics.report_numbers import EVIDENCE_FORMAT
     supplied = parse_views(request)
     if supplied is None:
         raise CheckpointError('tool context did not include exact acquired excerpts')
     expected = visibility(conn, task)
     data = json.loads(request['messages'][1]['content'])
     comparison = expected
-    if data.get('evidence_format') == 'diagnostic-excerpt-v1':
+    if data.get('evidence_format') in ('diagnostic-excerpt-v1', EVIDENCE_FORMAT):
         from ..diagnostics.scope import load_incident
         cfg = conn.execute('SELECT body_json FROM runtime_configs WHERE task_id=?', (task,)).fetchone()
         if not cfg or json.loads(cfg[0]).get('diagnostic_protocol') != 'diagnostic-replay-v1':
@@ -93,6 +94,10 @@ def bind_visibility(conn, task, version, request):
         if data.get('incident_scope') != incident:
             raise CheckpointError('diagnostic incident context changed')
         comparison = diagnostic_views(expected, incident)
+        if data.get('evidence_format') == EVIDENCE_FORMAT:
+            if request.get('decision_schema') != 'diagnostic-report':
+                raise CheckpointError('numbered evidence requires the report stage')
+            comparison = numbered_views(task, comparison)
     if supplied != comparison:
         raise CheckpointError('tool context did not include exact acquired excerpts')
     for item in expected:

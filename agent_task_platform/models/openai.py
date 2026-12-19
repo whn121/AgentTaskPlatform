@@ -20,10 +20,12 @@ class ProviderConfig:
     model: str
     api_key: str = field(default='', repr=False)
     timeout: float = 30
+    structured_diagnostic: bool = False
 
     def __post_init__(self):
         if (not isinstance(self.model, str) or not self.model or len(self.model) > 256 or
                 type(self.timeout) not in (int, float) or not 0 < self.timeout <= 30 or
+                type(self.structured_diagnostic) is not bool or
                 not isinstance(self.api_key, str) or
                 any(c in self.api_key for c in ('\r', '\n'))):
             raise InvalidInput('invalid provider configuration')
@@ -75,6 +77,17 @@ class OpenAIAdapter:
         payload = dict(model=self.config.model, messages=[dict(role=m.role, content=m.content) for m in request.input.messages],
             max_tokens=request.input.max_output_tokens, temperature=0, stream=False,
             response_format={'type': 'json_object'})
+        if request.input.decision_schema is not None:
+            from .decision_schema import response_format
+            from ..diagnostics.report_numbers import EVIDENCE_FORMAT
+            data = json.loads(request.input.messages[1].content)
+            numbers, verified, failed = None, [], []
+            if request.input.decision_schema == 'diagnostic-report' and data.get('evidence_format') == EVIDENCE_FORMAT:
+                numbers = [item['evidence_number'] for item in data['evidence']]
+                verified = [item['evidence_number'] for item in data['evidence'] if item.get('replay_check') == 'passed']
+                failed = [item['evidence_number'] for item in data['evidence'] if item.get('replay_check') == 'failed']
+            payload['response_format'] = response_format(request.input.decision_schema, data['authorized_sources'],
+                                                        numbers=numbers, scope=data['scope'], verified=verified, failed=failed)
         headers = {'Authorization': 'Bearer ' + self.config.api_key} if self.config.api_key else {}
         try:
             response = await self.http.request('POST', '/chat/completions',

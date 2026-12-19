@@ -116,13 +116,15 @@ class Decision:
         return self.payload["type"]
 
 
-def validate_decision(text, *, has_plan=False, scope=None, tool_enabled=False, diagnostic=False):
+def validate_decision(text, *, has_plan=False, scope=None, tool_enabled=False, diagnostic=False, report_numbers=None):
     obj = strict_json(text)
     fields(obj, "schema_version type body")
     if type(obj["schema_version"]) is not int or obj["schema_version"] != 1:
         raise DecisionError()
     kind, body = obj["type"], obj["body"]
     if kind not in ("plan", "act", "report") or (not has_plan and kind != "plan"):
+        raise DecisionError()
+    if report_numbers is not None and kind != 'report':
         raise DecisionError()
     if kind == "plan":
         fields(body, "goal steps")
@@ -196,15 +198,25 @@ def validate_decision(text, *, has_plan=False, scope=None, tool_enabled=False, d
                 ("observed_facts", "hypotheses")))):
             raise DecisionError("EVIDENCE_CAPABILITY_UNAVAILABLE")
         if tool_enabled:
-            def refs(values, required=False):
-                array(values, minimum=1 if required else 0)
+            def refs(values, required=False, *, exact_fact=False):
+                array(values, minimum=1 if required else 0, maximum=1 if exact_fact else 8)
                 if not all(isinstance(v, str) for v in values):
                     raise DecisionError('REPORT_VALIDATION_FAILED')
                 if len(set(values)) != len(values):
                     raise DecisionError('REPORT_VALIDATION_FAILED')
+                excerpt = None
+                if report_numbers is not None:
+                    try:
+                        cited = [report_numbers[number] for number in values]
+                    except KeyError:
+                        raise DecisionError('REPORT_VALIDATION_FAILED') from None
+                    values[:] = [item['evidence_id'] for item in cited]
+                    if exact_fact:
+                        excerpt = cited[0]['content'].strip()  # Existing replay gate's excerpt representation.
                 for ref in values:
                     if not isinstance(ref, str) or not re.fullmatch('[0-9a-f]{64}', ref):
                         raise DecisionError('REPORT_VALIDATION_FAILED')
+                return excerpt
             claim_ids = set()
             if diagnostic:
                 if (body['outcome'] == 'root_cause_supported') != bool(body['supported_root_causes']):
@@ -218,13 +230,24 @@ def validate_decision(text, *, has_plan=False, scope=None, tool_enabled=False, d
                     if root['confidence'] != 'supported_by_source_replay':
                         raise DecisionError('CAUSAL_VERIFICATION_REQUIRED')
             for fact in body['observed_facts']:
-                fields(fact, 'claim_id text evidence_refs')
+                numbered = report_numbers is not None
+                fields(fact, 'claim_id evidence_refs' if numbered else 'claim_id text evidence_refs')
                 text_field(fact['claim_id'], 32)
                 if fact['claim_id'] in claim_ids:
                     raise DecisionError()
                 claim_ids.add(fact['claim_id'])
-                text_field(fact['text'])
-                refs(fact['evidence_refs'], True)
+                if numbered:
+                    fact['text'] = refs(fact['evidence_refs'], True, exact_fact=True)
+                    text_field(fact['text'])
+                else:
+                    text_field(fact['text'])
+                    refs(fact['evidence_refs'], True)
+            if report_numbers is not None and body['outcome'] == 'insufficient_evidence':
+                checks = {item['evidence_id']: item.get('replay_check') for item in report_numbers.values()}
+                if 'failed' in checks.values() and 'passed' not in checks.values():
+                    if not any(checks[ref] == 'failed' for fact in body['observed_facts']
+                               for ref in fact['evidence_refs']):
+                        raise DecisionError('REPORT_VALIDATION_FAILED')
             for hypothesis in body['hypotheses']:
                 fields(hypothesis, 'text support_refs counter_refs missing')
                 text_field(hypothesis['text'])

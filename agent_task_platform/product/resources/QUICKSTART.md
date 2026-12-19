@@ -18,6 +18,11 @@ Templates, constraints and this guide are included in the installed wheel.
    project and alias, HTTPS Provider base_url/model, key environment variable.
    Configure optional task_budget (only lower existing ceilings) and prices.
    Do not put keys in JSON. API token must be printable ASCII, >=24 characters.
+   `provider.structured_diagnostic` defaults to `false`. Set it to `true` only
+   for a provider verified to implement OpenAI-compatible `response_format`
+   JSON Schema as a decoding constraint outside the tokenized prompt. The
+   runtime still validates each plan, action and report, and changing this
+   setting changes the model profile identity for new tasks.
 4. Set ATP_API_TOKEN and ATP_MODEL_API_KEY using the approved secret mechanism.
    `atp validate-config --config /workspace/atp-config/product.example.json` performs
    static validation without DNS, model requests or opening Database.

@@ -84,9 +84,13 @@ class ProductHost:
         rates = SyntheticPrice(**config.prices) if config.prices else None
         # Model identity excludes credentials. Endpoint/model/rate changes
         # change the profile and cannot silently alter an in-flight task.
-        identity = content_hash(dict(model=config.provider.model if config.provider else 'offline-reference',
+        profile_config = dict(model=config.provider.model if config.provider else 'offline-reference',
             endpoint=config.provider.base_url if config.provider else 'offline', prices=config.prices,
-            counter=self.counter.fingerprint))[:24]
+            counter=self.counter.fingerprint)
+        structured = bool(config.provider and config.provider.structured_diagnostic and not offline)
+        if structured:
+            profile_config['structured_diagnostic'] = 'decision-schema-v2'
+        identity = content_hash(profile_config)[:24]
         self.profile = ModelProfile(version=('scripted-' if offline else 'openai-') + identity, price=rates,
             **({} if offline else dict(window_tokens=32768, input_soft_limit=24576)))
         config.data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -108,7 +112,7 @@ class ProductHost:
                 self.catalog[source.alias] = (source.project_id, receipt.result['snapshot_id'])
                 self._snapshot_scopes[source.alias] = self._source_inventory(receipt.result['snapshot_id'])
             self.gateway = ModelGateway(self.repo.budget, self.adapter, self.profile, self.counter, self.db.clock)
-            self.engine = RuntimeEngine(self.repo, self.gateway, diagnostic=True)
+            self.engine = RuntimeEngine(self.repo, self.gateway, diagnostic=True, structured_diagnostic=structured)
             self.io.prepare()
             self._maintenance_io.prepare()
             self.engine.prepare()

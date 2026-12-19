@@ -41,10 +41,11 @@ class RuntimeEngine:
                 io.stop_accepting()
         self._state = value
 
-    def __init__(self, repository, gateway, *, session=None, boundary_hook=None, diagnostic=False):
+    def __init__(self, repository, gateway, *, session=None, boundary_hook=None, diagnostic=False, structured_diagnostic=False):
         if type(diagnostic) is not bool:
             raise InvalidInput('diagnostic opt-in must be boolean')
         self._diagnostic = diagnostic
+        self._structured_diagnostic = structured_diagnostic
         if repository.db is not gateway.db or repository.budget is not gateway.budget:
             raise InvalidInput('Engine requires one shared persistence and budget authority')
         # Legacy IsolatedFakeModel assembly already carries its real session.
@@ -799,7 +800,9 @@ class RuntimeEngine:
             return build_tool_input(snapshot['input']['prompt'], snapshot['plan'], snapshot['input']['snapshot_refs'][0],
                                     snapshot['evidence'], snapshot['completed_steps'], snapshot['input']['time_window'],
                                     diagnostic=self._diagnostic, sources=snapshot.get('authorized_sources'),
-                                    incident_scope=snapshot['input'].get('incident_scope'))
+                                    incident_scope=snapshot['input'].get('incident_scope'),
+                                    plan_version=snapshot.get('plan_version'), structured=self._structured_diagnostic,
+                                    task_id=snapshot['task']['task_id'])
         except InvalidInput as exc:
             raise InvalidInput('CONTEXT_BUDGET_EXCEEDED') from exc
 
